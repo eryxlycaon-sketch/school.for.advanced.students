@@ -316,6 +316,28 @@
         .toast-undo { pointer-events: auto; display: flex; align-items: center; gap: 14px; justify-content: space-between; }
         .toast-undo button { flex-shrink: 0; padding: 6px 14px; border-radius: 10px; background: #f43f5e; color: #fff; font-weight: 900; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; border: 0; cursor: pointer; }
         body.global-blur .trash-thumb img { filter: blur(18px) brightness(0.55) contrast(1.2); transform: scale(1.2); }
+        /* viewer grid + info */
+        #viewer-grid { position: absolute; inset: 0; z-index: 2075; display: flex; flex-direction: column; background: rgba(5,3,7,.95); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+        #viewer-grid .vg-head { display: flex; align-items: center; gap: 8px; padding: 12px; border-bottom: 1px solid rgba(255,255,255,.1); }
+        #viewer-grid .vg-title { flex: 1; text-align: center; font-weight: 900; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #fff; white-space: nowrap; }
+        #viewer-grid .vg-actions { display: flex; gap: 6px; }
+        #viewer-grid .vg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 36px; height: 36px; padding: 0 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.08); color: #fff; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; cursor: pointer; }
+        #viewer-grid .vg-btn:hover:not([disabled]) { background: rgba(255,255,255,.18); }
+        #viewer-grid .vg-btn[disabled] { opacity: .35; cursor: default; }
+        #viewer-grid .vg-danger { background: rgba(239,68,68,.25); border-color: rgba(239,68,68,.5); }
+        #viewer-grid .vg-body { flex: 1; overflow-y: auto; padding: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; align-content: start; }
+        #viewer-grid .vg-empty { grid-column: 1 / -1; text-align: center; color: rgba(255,255,255,.6); padding: 60px 0; font-size: 13px; }
+        .vg-tile { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: #140b16; border: 2px solid rgba(255,255,255,.12); padding: 0; cursor: pointer; }
+        .vg-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .vg-tile.vg-cur, .vg-tile.vg-sel { border-color: #f43f5e; }
+        .vg-tile.vg-sel::after { content: ''; position: absolute; inset: 0; background: rgba(244,63,94,.28); pointer-events: none; }
+        .vg-video { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.8); font-size: 22px; background: linear-gradient(135deg,#2a1230,#140b16); }
+        .vg-num, .vg-star, .vg-loc, .vg-check { position: absolute; z-index: 2; font-size: 10px; font-weight: 900; line-height: 1; padding: 3px 6px; border-radius: 8px; background: rgba(0,0,0,.62); color: #fff; }
+        .vg-num { right: 5px; bottom: 5px; } .vg-star { right: 5px; top: 5px; color: #fcd34d; font-size: 12px; } .vg-loc { left: 5px; bottom: 5px; }
+        .vg-check { left: 5px; top: 5px; width: 22px; height: 22px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid #fff; background: rgba(0,0,0,.45); }
+        .vg-tile.vg-sel .vg-check { background: #f43f5e; border-color: #f43f5e; }
+        body.global-blur .vg-tile img { filter: blur(25px) brightness(0.5) contrast(1.2); transform: scale(1.15); }
+        #viewer-info-panel { position: absolute; top: 4.6rem; right: 1rem; z-index: 2070; width: min(310px, calc(100vw - 2rem)); padding: 14px 16px; border-radius: 18px; background: rgba(12,8,14,.93); border: 1px solid rgba(255,255,255,.16); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); color: #fff; box-shadow: 0 20px 50px rgba(0,0,0,.6); }
         .qa-hidden { display: none !important; }
         /* ===== STATUS / QUEUE ===== */
         .st-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 7px; font-size: 8px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; border: 1px solid; white-space: nowrap; }
@@ -1676,6 +1698,10 @@
                 <button type="button" id="qm-quick" onclick="setQuickMode(true)" class="flex-1 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-colors text-white/60">Quick</button>
             </div>
 
+            <div id="type-seg" class="flex gap-1 p-1 mb-5 rounded-xl bg-white/10 border border-white/15">
+                <button type="button" id="ty-normal" onclick="setItemType('normal')" class="flex-1 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-colors bg-rose-500 text-white">Normal</button>
+                <button type="button" id="ty-industry" onclick="setItemType('industry')" class="flex-1 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-colors text-white/60"><i class="fas fa-film mr-1"></i> Industry</button>
+            </div>
             <div id="modal-image-sec" class="relative">
                 <div id="drop-zone" onclick="handleDropZoneClick(event)" class="drop-zone w-full h-48 sm:h-56 rounded-2xl mb-2 flex flex-col items-center justify-center overflow-hidden cursor-pointer relative group touch-none">
                     <div id="image-preview" class="absolute inset-0 flex flex-col items-center justify-center text-center p-4">
@@ -1761,10 +1787,25 @@
                 </div>
             </div>
             
+            <div id="members-box" class="hidden bg-white/5 p-4 rounded-2xl border border-white/10 shadow-inner mb-5">
+                <div class="mb-3 px-1"><span class="text-[9px] sm:text-[10px] font-black uppercase tracking-widest opacity-70 text-white"><i class="fas fa-film"></i> Members <span id="members-count" class="ml-1 px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-[9px]">0</span></span></div>
+                <div id="members-tiles" class="flex flex-wrap gap-3"></div>
+                <button type="button" id="members-from-mentions" onclick="addMentionedAsMembers()" class="hidden w-full mt-3 py-2.5 text-cyan-300 hover:text-white text-[10px] font-black uppercase tracking-wider bg-white/10 border border-white/10 rounded-xl active:scale-95 transition-all"><i class="fas fa-at mr-1"></i> Add <span>0</span> linked as members</button>
+            </div>
             <button type="button" id="save-another-btn" onclick="saveAndAddAnother()" style="display:none" class="w-full py-3.5 mb-3 bg-white/10 hover:bg-white/20 border border-white/20 text-white rounded-xl font-black text-[10px] sm:text-xs tracking-widest uppercase transition-all active:scale-95"><i class="fas fa-plus mr-2"></i>Save &amp; add another</button>
             <button id="save-entry-btn" onclick="saveEntry()" class="w-full py-4 bg-gradient-to-r from-rose-600 to-pink-500 hover:from-rose-500 hover:to-pink-400 text-white rounded-xl font-black text-[10px] sm:text-xs tracking-widest uppercase shadow-[0_5px_25px_rgba(255,20,147,0.4)] border border-rose-400/50 active:scale-95 transition-all" title="Shortcut: Ctrl+S">
                 Keep This Secret
             </button>
+        </div>
+    </div>
+
+    <!-- MEMBER PICKER (Industry) -->
+    <div id="member-picker" class="fixed inset-0 z-[1300] hidden items-center justify-center bg-black/70 backdrop-blur-xl p-4" onclick="closeMemberPicker()">
+        <div class="glass-card w-full max-w-md p-5 relative max-h-[85vh] flex flex-col" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-3"><h3 class="text-lg font-black text-white">Add Members</h3><button type="button" onclick="closeMemberPicker()" class="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-[10px] font-black uppercase tracking-wider">Done</button></div>
+            <input type="text" id="member-pick-search" oninput="memberPickRender()" placeholder="Search a model..." autocomplete="off" class="w-full bg-black/30 rounded-xl p-3 outline-none font-medium text-xs text-white border border-white/10 shadow-inner mb-3">
+            <div id="member-pick-list" class="overflow-y-auto custom-scrollbar space-y-1.5 flex-1 min-h-[120px]"></div>
+            <div class="flex gap-2 mt-3 pt-3 border-t border-white/10"><input type="text" id="member-new-name" placeholder="Or create a new model..." autocomplete="off" class="flex-1 bg-black/30 rounded-xl p-3 outline-none font-medium text-xs text-white border border-white/10 shadow-inner"><button type="button" onclick="memberCreateNew()" class="px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white rounded-xl text-[10px] font-black uppercase tracking-wider">Create</button></div>
         </div>
     </div>
 
@@ -3548,6 +3589,7 @@
         let viewerSelectMode = false; let viewerSelectedIndices = new Set(); let viewerThumbUrls = {};
 
         function renderMentionPills() {
+            try { if (currentItemType === 'industry') renderMemberTiles(); } catch (me) {}
             const container = document.getElementById('mentions-pill-container');
             container.innerHTML = currentMentionsArray.map(m => `<span class="bg-rose-500/30 text-rose-100 border border-rose-400/40 px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 shadow-md backdrop-blur-sm">${m} <i class="fas fa-times cursor-pointer hover:text-white transition-colors" onclick="removeMention('${m.replace(/'/g, "\\'")}')"></i></span>`).join('');
             trackDraftChanges();
@@ -5665,6 +5707,9 @@ function getLinkTitle(url) {
                 </div>
                 <div class="absolute top-4 right-4 md:top-6 md:right-6 flex flex-wrap gap-2 sm:gap-3 z-[2050]">
                     ${viewerGallery.length > 1 ? `<button onclick="event.stopPropagation(); toggleViewerSelectMode();" id="viewer-select-toggle-btn" class="w-10 h-10 sm:w-12 sm:h-12 bg-black/40 hover:bg-white/20 text-white rounded-full flex items-center justify-center backdrop-blur-xl border border-white/20 transition-all shadow-lg active:scale-90" title="Select specific images"><i class="fas fa-check-double text-sm"></i></button>` : ''}
+                    ${viewerGallery.length > 1 ? `<button onclick="event.stopPropagation(); viewerGridOpen();" id="viewer-grid-btn" class="w-10 h-10 sm:w-12 sm:h-12 bg-black/40 hover:bg-white/20 text-white rounded-full flex items-center justify-center backdrop-blur-xl border border-white/20 transition-all shadow-lg active:scale-90" title="Grid view"><i class="fas fa-th-large text-sm"></i></button>` : ''}
+                    <button onclick="event.stopPropagation(); viewerToggleStar();" id="viewer-star-btn" class="w-10 h-10 sm:w-12 sm:h-12 bg-black/40 hover:bg-white/20 text-white rounded-full flex items-center justify-center backdrop-blur-xl border border-white/20 transition-all shadow-lg active:scale-90" title="Star this picture"><i class="far fa-star text-sm"></i></button>
+                    <button onclick="event.stopPropagation(); viewerInfoToggle();" id="viewer-info-btn" class="w-10 h-10 sm:w-12 sm:h-12 bg-black/40 hover:bg-white/20 text-white rounded-full flex items-center justify-center backdrop-blur-xl border border-white/20 transition-all shadow-lg active:scale-90" title="Picture info"><i class="fas fa-info text-sm"></i></button>
                     <button onclick="event.stopPropagation(); openBoardPicker([viewerCurrentItemId]);" class="w-10 h-10 sm:w-12 sm:h-12 bg-black/40 hover:bg-white/20 text-white rounded-full flex items-center justify-center backdrop-blur-xl border border-white/20 transition-all shadow-lg active:scale-90" title="Add to a board (B)"><i class="fas fa-bookmark text-sm"></i></button>
                     <button onclick="event.stopPropagation(); downloadCurrentGallery();" class="w-10 h-10 sm:w-12 sm:h-12 bg-black/40 hover:bg-white/20 text-white rounded-full flex items-center justify-center backdrop-blur-xl border border-white/20 transition-all shadow-lg active:scale-90" title="Download all"><i class="fas fa-download text-sm"></i></button>
                     <button onclick="event.stopPropagation(); closeViewModal();" class="w-10 h-10 sm:w-12 sm:h-12 bg-black/40 hover:bg-red-500 hover:border-red-400 text-white rounded-full flex items-center justify-center backdrop-blur-xl border border-white/20 transition-all shadow-lg active:scale-90"><i class="fas fa-times text-lg"></i></button>
@@ -5692,9 +5737,9 @@ function getLinkTitle(url) {
                         <h3 class="text-3xl sm:text-6xl font-black text-white uppercase tracking-tighter drop-shadow-[0_5px_15px_rgba(0,0,0,0.8)]">${crownViewer}${item.title || 'Nameless Tease'}</h3>
                         ${needsViewerHTML(item)}
                         ${statusViewerHTML(item)}
-                        <div class="flex flex-wrap gap-2 mt-2">${tagsHTML}</div>
+                        ${membersViewerHTML(item)}<div class="flex flex-wrap gap-2 mt-2">${tagsHTML}</div>
                         <div class="flex flex-wrap items-center mt-2">${bioHTML}${linksHTML}</div>
-                        ${mentionsHTML}
+                        ${mentionsHTML}${industryChipsHTML(item)}
                         <div class="flex gap-3 mt-6 pt-6 border-t border-white/20 w-full sm:w-auto">
                             <button onclick="closeViewModal(); editItem(${item.id});" class="flex-1 sm:flex-none px-8 py-3.5 bg-white/10 hover:bg-white/20 backdrop-blur-xl rounded-xl text-[10px] font-black text-white uppercase tracking-widest transition-all shadow-lg border border-white/20 active:scale-95"><i class="fas fa-pen mr-2"></i> Edit</button>
                             <button onclick="closeViewModal(); deleteItem(${item.id});" class="flex-1 sm:flex-none px-8 py-3.5 bg-red-500/20 hover:bg-red-600 backdrop-blur-xl rounded-xl text-[10px] font-black text-white uppercase tracking-widest transition-all shadow-lg border border-red-500/30 active:scale-95"><i class="fas fa-trash mr-2"></i> Discard</button>
@@ -6224,7 +6269,7 @@ function getLinkTitle(url) {
             let championships = 0; let matchesWon = 0;
             if (isEditAction) { const oldData = vaultData.find(x=>x.id===editId); championships = oldData?.championships || 0; matchesWon = oldData?.matchesWon || 0; }
 
-            const e = { id: editId || Date.now(), timestamp: editId ? (vaultData.find(x=>x.id===editId)?.timestamp || Date.now()) : Date.now(), title: t, sectionId: secId, categories: cats, bioLink: bio, urls: links, rarity: document.getElementById('art-rarity').value.trim(), status: normStatus(document.getElementById('status-input').value), isFavorite: editId ? vaultData.find(x=>x.id===editId)?.isFavorite : false, isPinned: editId ? (vaultData.find(x=>x.id===editId)?.isPinned || false) : false, img: coverImg, gallery: finalGallery, imgPos: { x: currentImgPosition.x, y: currentImgPosition.y }, imgScale: currentImgScale || 1, mentions: mentionsList, championships: championships, matchesWon: matchesWon, updatedAt: Date.now() }; 
+            const e = { id: editId || Date.now(), timestamp: editId ? (vaultData.find(x=>x.id===editId)?.timestamp || Date.now()) : Date.now(), title: t, sectionId: secId, categories: cats, bioLink: bio, urls: links, rarity: document.getElementById('art-rarity').value.trim(), status: normStatus(document.getElementById('status-input').value), isFavorite: editId ? vaultData.find(x=>x.id===editId)?.isFavorite : false, isPinned: editId ? (vaultData.find(x=>x.id===editId)?.isPinned || false) : false, img: coverImg, gallery: finalGallery, imgPos: { x: currentImgPosition.x, y: currentImgPosition.y }, imgScale: currentImgScale || 1, mentions: mentionsList, type: currentItemType, memberIds: currentItemType === 'industry' ? [...currentMemberIds] : [], championships: championships, matchesWon: matchesWon, ...editFavPicsObj(finalGallery), updatedAt: Date.now() }; 
             
             const tx = db.transaction(STORE_NAME, "readwrite"); const store = tx.objectStore(STORE_NAME); store.put(e); 
 
@@ -6262,10 +6307,10 @@ function getLinkTitle(url) {
         function editItem(id) { 
             if(activeSecurityMode === 'fake') return showToast("Blocked in boring mode", true);
             const i = vaultData.find(x => x.id === id); if(!i) return; editId = id; 
-            currentBlobs = i.gallery && i.gallery.length ? i.gallery : (i.img ? [i.img] : []); draftPreviewIndex = 0; currentImgPosition = i.imgPos || {x:50,y:50}; currentImgScale = i.imgScale || 1;
+            currentBlobs = i.gallery && i.gallery.length ? i.gallery : (i.img ? [i.img] : []); editFavBlobs = picFavBlobsOf(i); draftPreviewIndex = 0; currentImgPosition = i.imgPos || {x:50,y:50}; currentImgScale = i.imgScale || 1;
             
             document.getElementById('modal-title').innerText = "Edit Temptation"; document.getElementById('title-input').value = i.title || ''; document.getElementById('section-input').value = i.sectionId || activeSectionId; document.getElementById('category-input').value = i.categories ? i.categories.join(', ') : ''; 
-            currentMentionsArray = i.mentions ? [...i.mentions] : []; renderMentionPills();
+            currentMentionsArray = i.mentions ? [...i.mentions] : []; renderMentionPills(); currentItemType = isIndustry(i) ? 'industry' : 'normal'; currentMemberIds = [...(i.memberIds || [])];
             document.getElementById('bio-input').value = i.bioLink || ''; document.getElementById('art-rarity').value = i.rarity || ''; setStatusValue(i.status || '');
             const lc = document.getElementById('links-container'); lc.innerHTML = ''; if(i.urls && i.urls.length > 0) { i.urls.forEach(u => addLinkField(typeof u === 'string' ? '' : u.label, typeof u === 'string' ? u : u.url)); } else addLinkField();
             renderPreview(); openModal(); 
@@ -6285,6 +6330,91 @@ function getLinkTitle(url) {
         function handleFileSelect(e) { if(e.target.files.length) { const files = acceptUploadFiles(e.target.files); if(files.length === 0) { e.target.value = ''; return; } currentBlobs = files; draftPreviewIndex = 0; currentImgPosition = {x:50,y:50}; currentImgScale = 1; renderPreview(); } e.target.value = ''; }
         function appendFiles(e) { if(e.target.files.length) { const newFiles = acceptUploadFiles(e.target.files); if(newFiles.length === 0) { e.target.value = ''; return; } currentBlobs = currentBlobs.concat(newFiles); showToast(`Added ${newFiles.length} more file(s)!`); renderPreview(); } e.target.value = ''; }
 
+        // ===== INDUSTRY TYPE (parent card with member models, stored by id) =====
+        let currentItemType = 'normal', currentMemberIds = [];
+        const _mImgCache = new Map();
+        function isIndustry(i) { return !!i && i.type === 'industry'; }
+        function memberImg(m) {
+            const live = blobUrlMap.get(m.id); if (live) return live;
+            const b = coverBlobOf(m); if (!b) return getTourneyImage(m); if (typeof b === 'string') return b;
+            const c = _mImgCache.get(m.id); if (c && c.b === b) return c.u;
+            const u = URL.createObjectURL(b); _mImgCache.set(m.id, { b: b, u: u }); return u;
+        }
+        function memberItemsOf(item) { const byId = new Map(vaultData.map(x => [x.id, x])); return (item.memberIds || []).map(id => byId.get(id)).filter(Boolean); }
+        function industriesOf(id) { return vaultData.filter(x => isIndustry(x) && (x.memberIds || []).includes(id)); }
+        function setItemType(t) { currentItemType = t === 'industry' ? 'industry' : 'normal'; applyItemType(); }
+        function applyItemType() {
+            const ind = currentItemType === 'industry';
+            [['ty-normal', !ind], ['ty-industry', ind]].forEach(([id, a]) => { const b = document.getElementById(id); if (b) b.className = 'flex-1 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-colors ' + (a ? 'bg-rose-500 text-white' : 'text-white/60'); });
+            const box = document.getElementById('members-box'); if (box) box.classList.toggle('hidden', !ind);
+            if (ind) renderMemberTiles();
+        }
+        function renderMemberTiles() {
+            const el = document.getElementById('members-tiles'); if (!el) return;
+            const byId = new Map(vaultData.map(x => [x.id, x])); const live = currentMemberIds.map(id => byId.get(id)).filter(Boolean);
+            document.getElementById('members-count').innerText = live.length;
+            const fm = document.getElementById('members-from-mentions'); if (fm) { const n = mentionedModels().filter(m => !currentMemberIds.includes(m.id)).length; fm.classList.toggle('hidden', n === 0); fm.querySelector('span').innerText = n; }
+            el.innerHTML = live.map(m => `<div class="relative w-16 text-center"><img src="${memberImg(m)}" class="w-16 h-16 rounded-xl object-cover border border-white/20"><button type="button" onclick="removeMember(${m.id})" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-black/80 border border-white/30 text-white text-[9px] flex items-center justify-center"><i class="fas fa-times"></i></button><span class="block mt-1 text-[9px] font-bold text-white truncate">${escHtml(m.title || '')}</span></div>`).join('')
+                + `<button type="button" onclick="openMemberPicker()" class="w-16 h-16 rounded-xl border border-dashed border-white/30 text-white/70 hover:text-white hover:bg-white/10 flex items-center justify-center text-lg"><i class="fas fa-plus"></i></button>`;
+        }
+        function mentionedModels() { const out = []; (currentMentionsArray || []).forEach(n => { const m = vaultData.find(x => x.title && x.title.toLowerCase() === String(n).toLowerCase()); if (m && !isIndustry(m) && m.id !== editId && !out.includes(m)) out.push(m); }); return out; }
+        function addMentionedAsMembers() { const add = mentionedModels().map(m => m.id).filter(id => !currentMemberIds.includes(id)); if (!add.length) return showToast('All linked models are already members'); currentMemberIds = currentMemberIds.concat(add); renderMemberTiles(); showToast('Added ' + add.length + ' member(s)'); }
+        function removeMember(id) { currentMemberIds = currentMemberIds.filter(x => x !== id); renderMemberTiles(); }
+        function openMemberPicker() { const p = document.getElementById('member-picker'); p.classList.remove('hidden'); p.style.display = 'flex'; document.getElementById('member-pick-search').value = ''; memberPickRender(); }
+        function closeMemberPicker() { const p = document.getElementById('member-picker'); p.classList.add('hidden'); p.style.display = ''; renderMemberTiles(); }
+        function memberPickRender() {
+            const q = (document.getElementById('member-pick-search').value || '').trim().toLowerCase();
+            let arr = vaultData.filter(it => !isIndustry(it) && it.id !== editId && (!q || String(it.title || '').toLowerCase().includes(q)));
+            const mset = new Set(mentionedModels().map(m => m.id));
+            arr.sort((a, b) => (mset.has(b.id) - mset.has(a.id)) || ((b.timestamp || b.id) - (a.timestamp || a.id)));
+            const total = arr.length; arr = arr.slice(0, 40);
+            document.getElementById('member-pick-list').innerHTML = arr.length
+                ? arr.map(it => { const on = currentMemberIds.includes(it.id); return `<button type="button" onclick="toggleMemberPick(${it.id})" class="lb-model items-center ${on ? '!bg-rose-500/30' : ''}"><span class="flex items-center gap-2"><img src="${memberImg(it)}" class="w-8 h-8 rounded-lg object-cover"><span>${escHtml(it.title || 'Nameless Tease')}</span>${mset.has(it.id) ? '<i class="fas fa-at text-cyan-300 text-[9px]"></i>' : ''}</span><i class="fas ${on ? 'fa-check-circle text-rose-300' : 'fa-circle opacity-30'}"></i></button>`; }).join('') + (total > 40 ? '<div class="text-center text-[10px] opacity-60 mt-2 text-white">Showing 40 of ' + total + ' - search to narrow it down</div>' : '')
+                : '<div class="text-center text-xs opacity-60 py-6 text-white">No model found</div>';
+        }
+        function toggleMemberPick(id) { currentMemberIds = currentMemberIds.includes(id) ? currentMemberIds.filter(x => x !== id) : currentMemberIds.concat(id); memberPickRender(); }
+        function memberCreateNew() {
+            if (activeSecurityMode === 'fake') return showToast('Blocked in boring mode', true);
+            const inp = document.getElementById('member-new-name'); const t = inp.value.trim(); if (!t) return;
+            if (vaultData.some(i => i.title && i.title.toLowerCase() === t.toLowerCase())) return showToast('Name already exists in your vault!', true);
+            const now = Date.now();
+            const e = { id: now, timestamp: now, title: t, sectionId: document.getElementById('section-input').value || activeSectionId, categories: ['Unsorted'], bioLink: '', urls: [], rarity: '', status: '', isFavorite: false, isPinned: false, img: null, gallery: [], imgPos: { x: 50, y: 50 }, imgScale: 1, mentions: [], championships: 0, matchesWon: 0, updatedAt: now };
+            const tx = db.transaction(STORE_NAME, 'readwrite'); tx.objectStore(STORE_NAME).put(e);
+            tx.oncomplete = () => { try { logActivity('Added', t, 'Created from an industry'); } catch (le) {} refreshData(() => { currentMemberIds.push(e.id); inp.value = ''; memberPickRender(); }); };
+            tx.onerror = () => showToast('Could not create model', true);
+        }
+        function rosterCardHTML(m, cls, onclick) {
+            return `<button type="button" onclick="${onclick}" class="${cls} relative overflow-hidden rounded-2xl border border-[#d4af37]/40 shadow-[0_8px_24px_rgba(0,0,0,0.55)] active:scale-95 transition-transform group" style="aspect-ratio:3/4"><img src="${memberImg(m)}" loading="lazy" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"><span class="absolute inset-x-0 bottom-0 pt-10 pb-2 px-2 bg-gradient-to-t from-black/90 via-black/50 to-transparent text-left"><span class="block text-[10px] sm:text-[11px] font-black text-white uppercase tracking-wider leading-tight truncate drop-shadow">${escHtml(m.title || '')}</span></span></button>`;
+        }
+        function membersViewerHTML(item) {
+            if (!isIndustry(item)) return '';
+            const ms = memberItemsOf(item);
+            const head = `<div class="flex items-center gap-3 mb-3"><i class="fas fa-landmark text-[#d4af37] text-sm"></i><span class="text-[10px] font-black tracking-[0.3em] uppercase text-[#d4af37]">We are presenting</span><span class="px-2 py-0.5 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/40 text-[9px] font-black text-[#f3dc8a]">${ms.length}</span><span class="flex-1 h-px bg-gradient-to-r from-[#d4af37]/60 to-transparent"></span>${ms.length > 3 ? `<button type="button" onclick="event.stopPropagation(); openRoster(${item.id});" class="text-[10px] font-black uppercase tracking-widest text-white/80 hover:text-white border border-white/25 hover:border-[#d4af37] rounded-lg px-3 py-1.5 transition-colors">View all <i class="fas fa-expand ml-1"></i></button>` : ''}</div>`;
+            const body = ms.length
+                ? `<div class="flex gap-3 overflow-x-auto pb-3 custom-scrollbar" style="scroll-snap-type:x proximity">${ms.map(m => rosterCardHTML(m, 'shrink-0 w-24 sm:w-28', `event.stopPropagation(); closeViewModal(); setTimeout(() => openView(${m.id}), 300);`)).join('')}</div>`
+                : '<span class="text-[10px] text-white/50 italic">No members yet - tap Edit to add</span>';
+            return `<div class="mt-3 p-4 rounded-3xl border border-[#d4af37]/25 bg-black/35 backdrop-blur-md">${head}${body}</div>`;
+        }
+        function openRoster(id) {
+            const item = vaultData.find(x => x.id === id); if (!isIndustry(item)) return;
+            const ms = memberItemsOf(item);
+            let el = document.getElementById('roster-sheet');
+            if (!el) { el = document.createElement('div'); el.id = 'roster-sheet'; el.className = 'fixed inset-0 z-[2400] overflow-y-auto bg-black/95 custom-scrollbar'; document.body.appendChild(el); }
+            el.innerHTML = `<div class="relative"><div class="absolute inset-x-0 top-0 h-72 bg-cover bg-center opacity-30" style="background-image:url('${memberImg(item)}');filter:blur(18px) saturate(1.2);transform:scale(1.1)"></div><div class="absolute inset-x-0 top-0 h-72 bg-gradient-to-b from-transparent to-black"></div>
+                <div class="relative max-w-5xl mx-auto px-5 pt-10 pb-24">
+                    <button type="button" onclick="closeRoster()" class="fixed top-4 right-4 w-11 h-11 rounded-full bg-black/60 hover:bg-red-500 border border-white/25 text-white flex items-center justify-center z-10 active:scale-90 transition-all"><i class="fas fa-times"></i></button>
+                    <div class="text-center mb-8"><i class="fas fa-landmark text-[#d4af37] text-2xl mb-3"></i><p class="text-[10px] font-black tracking-[0.4em] uppercase text-[#d4af37] mb-2">The Roster</p><h2 class="text-3xl sm:text-5xl font-black text-white uppercase tracking-tighter drop-shadow-[0_5px_15px_rgba(0,0,0,0.8)]">${escHtml(item.title || '')}</h2><div class="mx-auto mt-4 h-px w-40 bg-gradient-to-r from-transparent via-[#d4af37] to-transparent"></div><p class="mt-3 text-xs font-bold text-white/60 uppercase tracking-widest">${ms.length} ${ms.length === 1 ? 'member' : 'members'}</p></div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">${ms.map(m => rosterCardHTML(m, 'w-full', `closeRoster(); closeViewModal(); setTimeout(() => openView(${m.id}), 300);`)).join('')}</div>
+                </div></div>`;
+            el.style.display = 'block'; el.scrollTop = 0;
+        }
+        function closeRoster() { const el = document.getElementById('roster-sheet'); if (el) el.style.display = 'none'; }
+        function industryChipsHTML(item) {
+            if (isIndustry(item)) return '';
+            const inds = industriesOf(item.id); if (!inds.length) return '';
+            return `<div class="flex flex-wrap gap-2 mt-3 items-center"><span class="text-[10px] text-amber-300 font-black tracking-widest uppercase mr-2 flex items-center"><i class="fas fa-film mr-1.5"></i> Industries:</span>${inds.map(g => `<button type="button" onclick="event.stopPropagation(); closeViewModal(); setTimeout(() => openView(${g.id}), 300);" class="px-3 py-1.5 bg-amber-500/20 hover:bg-amber-500 hover:text-white border border-amber-500/40 backdrop-blur-md text-amber-100 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all shadow-md active:scale-95">${escHtml(g.title || '')}</button>`).join('')}</div>`;
+        }
+
         function openModal() { 
             if(activeSecurityMode === 'fake') return showToast("Blocked in boring mode", true); 
             const m = document.getElementById('modal'); m.classList.remove('hidden'); m.style.display = 'flex'; setTimeout(() => m.classList.add('opacity-100'), 10);
@@ -6292,7 +6422,7 @@ function getLinkTitle(url) {
             applyQuickMode(); 
         }
         
-        function closeModal() { 
+        function closeModal() { currentItemType = 'normal'; currentMemberIds = []; 
             const m = document.getElementById('modal'); editId = null; currentBlobs = []; draftPreviewIndex = 0; currentImgPosition = {x:50,y:50}; currentImgScale = 1; 
             document.getElementById('modal-title').innerText = "New Temptation"; document.getElementById('title-input').value = ""; document.getElementById('category-input').value = ""; 
             currentMentionsArray = []; renderMentionPills(); document.getElementById('mentions-input-fancy').value = ""; document.getElementById('bio-input').value = ""; document.getElementById('art-rarity').value = ""; document.getElementById('links-container').innerHTML = ''; document.getElementById('image-input').value = ""; if(document.getElementById('add-more-input')) document.getElementById('add-more-input').value = "";
@@ -6687,6 +6817,7 @@ function getLinkTitle(url) {
 
                 const existingGalleryBlobs = existing ? ((existing.gallery && existing.gallery.length) ? existing.gallery : (existing.img ? [existing.img] : [])) : [];
                 processedItem.gallery = await mergeGalleries(existingGalleryBlobs, importedGalleryBlobs);
+                    { const fs = new Set(existing ? (existing.favPics || []).filter(i => i < existingGalleryBlobs.length) : []); (item.favPics || []).forEach(fi => { const bl = importedGalleryBlobs[fi], at = bl ? processedItem.gallery.indexOf(bl) : -1; if (at >= 0) fs.add(at); }); if (fs.size) processedItem.favPics = [...fs].sort((x, y) => x - y); else delete processedItem.favPics; }
                 const firstPic = processedItem.gallery.find(b => !isVideoBlob(b));
                 if (firstPic) processedItem.img = firstPic;
                 else if (processedItem.gallery.some(isVideoBlob)) {
@@ -7553,6 +7684,7 @@ function getLinkTitle(url) {
         let quickMode = (() => { try { return localStorage.getItem('v_max_quick_mode') === '1'; } catch (e) { return false; } })();
         function setQuickMode(on) { quickMode = !!on; try { localStorage.setItem('v_max_quick_mode', on ? '1' : '0'); } catch (e) {} applyQuickMode(); }
         function applyQuickMode() {
+            try { applyItemType(); } catch (ie) {}
             const quick = quickMode && !editId;
             ['category-input', 'mentions-input-fancy', 'art-rarity', 'bio-input', 'links-container'].forEach(id => { const el = document.getElementById(id), box = el && el.parentElement; if (box) box.classList.toggle('qa-hidden', quick); });
             const seg = document.getElementById('quick-seg'); if (seg) seg.style.display = editId ? 'none' : 'flex';
@@ -7562,6 +7694,7 @@ function getLinkTitle(url) {
         }
         function saveAndAddAnother() { window._saveAndAddAnother = true; window._saveBtnId = 'save-another-btn'; saveEntry(); }
         function resetNewEntryForm() {
+            currentItemType = 'normal'; currentMemberIds = [];
             document.getElementById('title-input').value = ""; document.getElementById('category-input').value = ""; document.getElementById('bio-input').value = ""; document.getElementById('art-rarity').value = ""; document.getElementById('mentions-input-fancy').value = "";
             currentMentionsArray = []; renderMentionPills(); document.getElementById('section-input').value = activeSectionId; document.getElementById('links-container').innerHTML = ''; addLinkField();
             currentBlobs = []; draftPreviewIndex = 0; currentImgPosition = {x:50,y:50}; currentImgScale = 1; renderPreview();
@@ -7788,6 +7921,201 @@ function getLinkTitle(url) {
             syncSearch(cur ? cur + ' ' + text : text); closeSearchHelp(); const vis = dk.offsetParent !== null ? dk : mb; try { vis.focus(); } catch (e) {} render();
         }
         window.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('search-help')) { e.stopImmediatePropagation(); closeSearchHelp(); } }, true);
+
+        // ===== PICTURE TOOLS (viewer): Grid view, Select + Delete, Info, Star =====
+        // RULE: pictures are never re-encoded or resized. Grid thumbnails are throw-away display copies (never saved);
+        // the stored files stay byte-for-byte identical. Per-picture stars live in item.favPics (indices into item.gallery).
+        let editFavBlobs = [];
+        const PIC_META = new WeakMap();
+        let vgSel = new Set(), vgSelecting = false, vgUrls = {}, vgIO = null, vgQueue = [], vgBusy = 0, vgToken = 0, piTok = 0, vgBadgeTok = 0;
+        const vgItem = () => vaultData.find(x => x.id == viewerCurrentItemId) || null;
+        const vgGalleryOf = item => (item.gallery && item.gallery.length) ? item.gallery : (item.img ? [item.img] : []);
+        const vgSig = g => g.map(b => (typeof b === 'string') ? 's' + b.length : b.size + ':' + b.type).join('|');
+        const vgFav = item => new Set(item.favPics || []);
+        function picFavBlobsOf(item) { const g = vgGalleryOf(item); return (item.favPics || []).map(i => g[i]).filter(Boolean); }
+        function editFavPicsObj(finalGallery) { if (!editId) return {}; const f = []; (finalGallery || []).forEach((b, j) => { if (editFavBlobs.includes(b)) f.push(j); }); return f.length ? { favPics: f } : {}; }
+        function vgPut(item) { return new Promise((res, rej) => { const tx = db.transaction(STORE_NAME, 'readwrite'); tx.objectStore(STORE_NAME).put(item); tx.oncomplete = () => res(); tx.onerror = tx.onabort = () => rej(tx.error || new Error('save failed')); }); }
+        function fmtBytes(n) { if (n == null) return '-'; if (n < 1024) return n + ' B'; if (n < 1048576) return (n / 1024).toFixed(1) + ' KB'; if (n < 1073741824) return (n / 1048576).toFixed(n < 10485760 ? 2 : 1) + ' MB'; return (n / 1073741824).toFixed(2) + ' GB'; }
+        const PIC_TYPES = { 'image/jpeg': 'JPEG', 'image/jpg': 'JPEG', 'image/png': 'PNG', 'image/webp': 'WEBP', 'image/gif': 'GIF', 'image/avif': 'AVIF', 'image/heic': 'HEIC', 'image/heif': 'HEIF', 'image/bmp': 'BMP', 'image/svg+xml': 'SVG', 'video/mp4': 'MP4 video', 'video/webm': 'WEBM video', 'video/quicktime': 'MOV video' };
+        const picTypeLabel = t => PIC_TYPES[String(t || '').toLowerCase()] || (t ? t : 'Unknown');
+
+        // --- EXIF (read-only): is there a GPS position, and when was it taken. Only JPEG exposes this reliably; other formats answer "can't tell".
+        function exifTiff(v, t0) {
+            const le = v.getUint16(t0) === 0x4949; if (!le && v.getUint16(t0) !== 0x4D4D) return { gps: null, date: null };
+            const u16 = o => v.getUint16(o, le), u32 = o => v.getUint32(o, le); if (u16(t0 + 2) !== 42) return { gps: null, date: null };
+            const ifd = off => { const m = new Map(), n = u16(off); for (let i = 0; i < n; i++) { const e = off + 2 + i * 12; if (e + 12 > v.byteLength) break; m.set(u16(e), { type: u16(e + 2), count: u32(e + 4), val: e + 8 }); } return m; };
+            const i0 = ifd(t0 + u32(t0 + 4)); let gps = false, date = null;
+            const g = i0.get(0x8825); if (g) { const gi = ifd(t0 + u32(g.val)), la = gi.get(0x0002); gps = !!(la && la.count === 3 && gi.has(0x0004)); }
+            const x = i0.get(0x8769); if (x) {
+                const xi = ifd(t0 + u32(x.val)), d = xi.get(0x9003) || xi.get(0x9004);
+                if (d && d.type === 2 && d.count >= 19) { const off = d.count > 4 ? t0 + u32(d.val) : d.val; let s = ''; for (let i = 0; i < 19; i++) s += String.fromCharCode(v.getUint8(off + i)); const m = /^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})$/.exec(s); if (m) date = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]); }
+            }
+            return { gps, date };
+        }
+        function exifParseJpeg(buf) {
+            try {
+                const v = new DataView(buf); if (v.byteLength < 4 || v.getUint16(0) !== 0xFFD8) return { gps: null, date: null }; let off = 2;
+                while (off + 4 <= v.byteLength) {
+                    if (v.getUint8(off) !== 0xFF) break; const mk = v.getUint8(off + 1); if (mk === 0xFF) { off++; continue; }
+                    if (mk === 0xDA || mk === 0xD9) return { gps: false, date: null }; // reached the picture data without an EXIF block => no location
+                    const len = v.getUint16(off + 2); if (mk === 0xE1 && v.getUint32(off + 4) === 0x45786966 && v.getUint16(off + 8) === 0) return exifTiff(v, off + 10);
+                    off += 2 + len;
+                }
+            } catch (e) {}
+            return { gps: null, date: null };
+        }
+        async function picMeta(b) {
+            if (typeof b === 'string') { const m = /^data:([^;,]+)/.exec(b); return { type: m ? m[1] : '', size: b.startsWith('data:') ? Math.round((b.length - b.indexOf(',') - 1) * 0.75) : null, gps: null, date: null }; }
+            let m = PIC_META.get(b); if (m) return m; m = { type: b.type || '', size: b.size, gps: null, date: null };
+            if (!isVideoBlob(b)) { try { const r = exifParseJpeg(await b.slice(0, 196608).arrayBuffer()); m.gps = r.gps; m.date = r.date; } catch (e) {} }
+            PIC_META.set(b, m); return m;
+        }
+        function picDims(b, m) {
+            if (m.w) return Promise.resolve(m);
+            return new Promise(res => {
+                const str = typeof b === 'string', vid = !str && isVideoBlob(b), url = str ? b : URL.createObjectURL(b), done = () => { if (!str) URL.revokeObjectURL(url); res(m); };
+                if (vid) { const v = document.createElement('video'); v.preload = 'metadata'; v.muted = true; v.onloadedmetadata = () => { m.w = v.videoWidth; m.h = v.videoHeight; m.dur = v.duration; done(); }; v.onerror = done; v.src = url; }
+                else { const im = new Image(); im.onload = () => { m.w = im.naturalWidth; m.h = im.naturalHeight; done(); }; im.onerror = done; im.src = url; }
+            });
+        }
+
+        // --- Star + badges on the fullscreen picture
+        function viewerRefreshChrome() {
+            const item = vgItem(), idx = viewerCurrentIdx, on = !!(item && (item.favPics || []).includes(idx));
+            const btn = document.getElementById('viewer-star-btn'); if (btn) { btn.innerHTML = '<i class="' + (on ? 'fas text-amber-300' : 'far') + ' fa-star text-sm"></i>'; btn.title = on ? 'Remove star' : 'Star this picture'; }
+            const cont = document.getElementById('viewer-img-container'); if (!cont) return;
+            let box = document.getElementById('viewer-pic-badges');
+            if (!box) { box = document.createElement('div'); box.id = 'viewer-pic-badges'; box.className = 'absolute left-1/2 -translate-x-1/2 flex gap-2 z-[2045] pointer-events-none'; cont.appendChild(box); }
+            box.style.top = viewerGallery.length > 1 ? '4rem' : '1.5rem'; const chip = (txt, cls) => '<span class="' + cls + ' text-[11px] font-black px-2.5 py-1 rounded-full backdrop-blur-md border">' + txt + '</span>';
+            box.innerHTML = on ? chip('&#9733; Starred', 'bg-amber-500/25 text-amber-200 border-amber-300/40') : ''; const tok = ++vgBadgeTok;
+            const b = viewerGallery[idx]; if (b !== undefined) picMeta(b).then(m => { if (tok === vgBadgeTok && m.gps === true) { const bx = document.getElementById('viewer-pic-badges'); if (bx) bx.insertAdjacentHTML('beforeend', chip('&#128205; Location', 'bg-sky-500/25 text-sky-100 border-sky-300/40')); } });
+            if (document.getElementById('viewer-info-panel')) viewerInfoRender();
+        }
+        async function viewerToggleStar() {
+            if (activeSecurityMode === 'fake') return showToast("Blocked in boring mode", true);
+            const item = vgItem(); if (!item || !viewerGallery.length) return; const f = vgFav(item), i = viewerCurrentIdx; if (f.has(i)) f.delete(i); else f.add(i);
+            const arr = [...f].sort((a, b) => a - b); if (arr.length) item.favPics = arr; else delete item.favPics;
+            try { await vgPut(item); } catch (e) { console.error(e); return showToast("Couldn't save the star", true); }
+            viewerRefreshChrome(); if (document.getElementById('viewer-grid')) vgRenderBody();
+        }
+
+        // --- Info panel
+        function viewerInfoClose() { const p = document.getElementById('viewer-info-panel'); if (p) p.remove(); piTok++; }
+        function viewerInfoToggle() {
+            if (document.getElementById('viewer-info-panel')) return viewerInfoClose();
+            const cont = document.getElementById('viewer-img-container'); if (!cont) return; const p = document.createElement('div'); p.id = 'viewer-info-panel';
+            p.addEventListener('click', e => { e.stopPropagation(); if (e.target.closest('[data-close]')) viewerInfoClose(); }); cont.appendChild(p); viewerInfoRender();
+        }
+        async function viewerInfoRender() {
+            const p = document.getElementById('viewer-info-panel'); if (!p) return; const idx = viewerCurrentIdx, b = viewerGallery[idx], tok = ++piTok;
+            if (b === undefined) { p.innerHTML = '<div class="text-xs opacity-70">No picture here.</div>'; return; }
+            const m = await picMeta(b); await picDims(b, m); if (tok !== piTok || !document.getElementById('viewer-info-panel')) return;
+            const vid = typeof b !== 'string' && isVideoBlob(b), row = (k, v, cls) => '<div style="display:flex;justify-content:space-between;gap:14px;padding:6px 0;border-top:1px solid rgba(255,255,255,.08)"><span style="opacity:.6">' + k + '</span><span style="font-weight:800;text-align:right" class="' + (cls || '') + '">' + v + '</span></div>';
+            let loc = vid ? row('Location', "Can't tell for videos", 'opacity-60') : m.gps === true ? row('Location', '&#128205; Location data found', 'text-sky-300') : m.gps === false ? row('Location', 'No location data') : row('Location', "Can't tell (this format hides it)", 'opacity-60');
+            const secs = Math.round(m.dur || 0);
+            p.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div style="font-weight:900;font-size:13px;letter-spacing:.08em;text-transform:uppercase">Picture info</div><button data-close="1" style="width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.12);border:0;color:#fff"><i class="fas fa-times" style="font-size:11px"></i></button></div>'
+                + '<div style="font-size:12px">' + row('Picture', (idx + 1) + ' of ' + viewerGallery.length) + row('Type', escHtml(picTypeLabel(m.type)))
+                + row('Resolution', m.w ? m.w + ' &times; ' + m.h + (vid ? '' : ' &middot; ' + (m.w * m.h / 1e6).toFixed(1) + ' MP') : '-') + (vid && secs ? row('Length', Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0')) : '')
+                + row('File size', fmtBytes(m.size)) + row('Taken', m.date ? escHtml(m.date.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })) : 'Unknown') + loc + '</div>';
+        }
+
+        // --- Grid
+        function vgThumbUrl(i, b) {
+            return (async () => {
+                if (typeof b === 'string') return b;
+                if (!/^image\/(gif|svg)/i.test(b.type) && !isVideoBlob(b)) {
+                    try {
+                        const bmp = await createImageBitmap(b, { resizeWidth: 360, resizeQuality: 'medium' }), c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
+                        const x = c.getContext('2d'); x.fillStyle = '#140b16'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0); if (bmp.close) bmp.close();
+                        const tb = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.82)); if (tb) { const u = URL.createObjectURL(tb); (vgUrls[i] = vgUrls[i] || []).push(u); return u; }
+                    } catch (e) {}
+                }
+                const u = URL.createObjectURL(b); (vgUrls[i] = vgUrls[i] || []).push(u); return u;
+            })();
+        }
+        async function vgLoadTile(i, tok) {
+            const b = viewerGallery[i], tile = document.querySelector('#viewer-grid .vg-tile[data-i="' + i + '"]'); if (!tile || tok !== vgToken || b === undefined) return;
+            const img = tile.querySelector('img'); if (img && !img.getAttribute('src')) { const u = await vgThumbUrl(i, b); if (tok !== vgToken) return; img.src = u; }
+            const m = await picMeta(b); if (tok === vgToken && m.gps === true) { const l = tile.querySelector('.vg-loc'); if (l) l.style.display = ''; }
+        }
+        function vgPump() { while (vgBusy < 3 && vgQueue.length) { const job = vgQueue.shift(); vgBusy++; job().catch(() => {}).then(() => { vgBusy--; vgPump(); }); } }
+        function vgRevoke() { Object.values(vgUrls).forEach(a => a.forEach(u => URL.revokeObjectURL(u))); vgUrls = {}; }
+        function vgRenderHeader() {
+            const h = document.querySelector('#viewer-grid .vg-head'); if (!h) return; const n = viewerGallery.length, s = vgSel.size;
+            h.innerHTML = '<button data-act="back" class="vg-btn"><i class="fas fa-chevron-left"></i><span>Back</span></button><div class="vg-title">' + (vgSelecting ? s + ' selected' : n + (n === 1 ? ' picture' : ' pictures')) + '</div><div class="vg-actions">'
+                + (vgSelecting ? '<button data-act="all" class="vg-btn">' + (s === n && n ? 'None' : 'All') + '</button><button data-act="dl" class="vg-btn" title="Download selected"' + (s ? '' : ' disabled') + '><i class="fas fa-download"></i></button><button data-act="del" class="vg-btn vg-danger" title="Delete selected"' + (s ? '' : ' disabled') + '><i class="fas fa-trash"></i></button><button data-act="cancel" class="vg-btn"><i class="fas fa-times"></i></button>'
+                    : (n ? '<button data-act="select" class="vg-btn"><i class="far fa-check-square"></i><span>Select</span></button>' : '') + '<button data-act="closeview" class="vg-btn" title="Close"><i class="fas fa-times"></i></button>') + '</div>';
+        }
+        function vgRenderBody() {
+            const body = document.querySelector('#viewer-grid .vg-body'); if (!body) return; const item = vgItem(), fav = item ? vgFav(item) : new Set(), tok = ++vgToken; vgQueue = []; if (vgIO) vgIO.disconnect();
+            if (!viewerGallery.length) { body.innerHTML = '<div class="vg-empty">No pictures in this model.</div>'; vgRenderHeader(); return; }
+            body.innerHTML = viewerGallery.map((b, i) => {
+                const vid = typeof b !== 'string' && isVideoBlob(b), sel = vgSel.has(i);
+                return '<button type="button" class="vg-tile' + (i === viewerCurrentIdx && !vgSelecting ? ' vg-cur' : '') + (sel ? ' vg-sel' : '') + '" data-i="' + i + '" aria-label="Picture ' + (i + 1) + '">'
+                    + (vid ? '<div class="vg-video"><i class="fas fa-play"></i></div>' : '<img alt="" decoding="async">') + '<span class="vg-num">' + (i + 1) + '</span>'
+                    + (fav.has(i) ? '<span class="vg-star">&#9733;</span>' : '') + '<span class="vg-loc" style="display:none">&#128205;</span>' + (vgSelecting ? '<span class="vg-check">' + (sel ? '<i class="fas fa-check"></i>' : '') + '</span>' : '') + '</button>';
+            }).join('');
+            vgIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { vgIO.unobserve(e.target); const i = +e.target.dataset.i; vgQueue.push(() => vgLoadTile(i, tok)); vgPump(); } }), { root: body, rootMargin: '300px 0px' });
+            body.querySelectorAll('.vg-tile').forEach(t => vgIO.observe(t)); vgRenderHeader();
+        }
+        function vgSetSelecting(on) { vgSelecting = !!on; if (!on) vgSel.clear(); vgRenderBody(); }
+        function viewerGridOpen() {
+            const root = document.getElementById('full-viewer'); if (!root || document.getElementById('viewer-grid')) return; viewerInfoClose();
+            const g = document.createElement('div'); g.id = 'viewer-grid'; g.innerHTML = '<div class="vg-head"></div><div class="vg-body"></div>'; vgSel = new Set(); vgSelecting = false;
+            g.addEventListener('click', e => {
+                e.stopPropagation(); const act = e.target.closest('[data-act]'), tile = e.target.closest('.vg-tile');
+                if (act) { const a = act.dataset.act; if (a === 'back') return viewerGridClose(); if (a === 'closeview') return closeViewModal(); if (a === 'select') return vgSetSelecting(true); if (a === 'cancel') return vgSetSelecting(false);
+                    if (a === 'all') { if (vgSel.size === viewerGallery.length) vgSel.clear(); else viewerGallery.forEach((_, i) => vgSel.add(i)); return vgRenderBody(); }
+                    if (a === 'dl') return downloadGalleryIndices([...vgSel].sort((x, y) => x - y)); if (a === 'del') return vgDelete(); return; }
+                if (tile) { const i = +tile.dataset.i; if (vgSelecting) { if (vgSel.has(i)) vgSel.delete(i); else vgSel.add(i); const on = vgSel.has(i); tile.classList.toggle('vg-sel', on); const c = tile.querySelector('.vg-check'); if (c) c.innerHTML = on ? '<i class="fas fa-check"></i>' : ''; vgRenderHeader(); }
+                    else { viewerCurrentIdx = i; viewerGridClose(); updateViewerImageDisplay(); } }
+            });
+            root.appendChild(g); vgRenderBody(); const cur = g.querySelector('.vg-cur'); if (cur) cur.scrollIntoView({ block: 'center' });
+        }
+        function viewerGridClose(silent) {
+            vgToken++; vgQueue = []; if (vgIO) { vgIO.disconnect(); vgIO = null; } vgRevoke(); vgSel = new Set(); vgSelecting = false;
+            const g = document.getElementById('viewer-grid'); if (g) g.remove();
+        }
+        // --- Delete selected pictures (with Undo). Remaining files are untouched; only the list changes.
+        async function vgDelete() {
+            if (activeSecurityMode === 'fake') return showToast("Blocked in boring mode", true);
+            const item = vgItem(); if (!item || !vgSel.size) return; const old = vgGalleryOf(item), del = new Set([...vgSel].filter(i => i < old.length)), n = del.size; if (!n) return;
+            const all = n === old.length;
+            if (!window.confirm(`Delete ${n} picture${n === 1 ? '' : 's'} from "${item.title || 'this model'}"?${all ? ' That is every picture; the model itself stays.' : ''} You will have a few seconds to undo.`)) return;
+            const snap = { id: item.id, gallery: old.slice(), img: item.img, imgPos: item.imgPos, imgScale: item.imgScale, favPics: item.favPics ? item.favPics.slice() : null, updatedAt: item.updatedAt };
+            const kept = old.filter((_, i) => !del.has(i)), oldFav = new Set(item.favPics || []), newFav = [];
+            old.forEach((_, i) => { if (oldFav.has(i) && !del.has(i)) newFav.push(i - [...del].filter(d => d < i).length); });
+            let newImg = kept.find(b => !isVideoBlob(b)) || null;
+            if (!newImg && kept.some(isVideoBlob)) { newImg = (item.img && !isVideoBlob(item.img) && old[0] === kept[0]) ? item.img : await makeVideoPoster(kept.find(isVideoBlob)); }
+            const oldCover = old.find(b => !isVideoBlob(b)) || null, newCover = kept.find(b => !isVideoBlob(b)) || null;
+            item.gallery = kept; item.img = newImg; item.updatedAt = Date.now(); if (oldCover !== newCover) { item.imgPos = { x: 50, y: 50 }; item.imgScale = 1; }
+            if (newFav.length) item.favPics = newFav; else delete item.favPics;
+            try { await vgPut(item); } catch (e) { console.error(e); Object.assign(item, { gallery: snap.gallery, img: snap.img, imgPos: snap.imgPos, imgScale: snap.imgScale, updatedAt: snap.updatedAt }); if (snap.favPics) item.favPics = snap.favPics; else delete item.favPics; return showToast("Couldn't delete (nothing was changed)", true); }
+            revokeMappedUrl(item.id); logActivity("Edited", item.title || "Nameless Tease", `Removed ${n} picture${n === 1 ? '' : 's'}`);
+            const after = vgSig(kept); viewerGallery = kept.length ? kept : (newImg ? [newImg] : []); viewerCurrentIdx = Math.min(viewerCurrentIdx, Math.max(0, viewerGallery.length - 1)); vgSel = new Set(); vgSelecting = false;
+            vgRevoke(); vgRenderBody(); updateViewerImageDisplay(); refreshData();
+            showUndoToast(`Deleted ${n} picture${n === 1 ? '' : 's'}`, () => vgUndo(snap, after), 8000);
+        }
+        async function vgUndo(snap, expectSig) {
+            if (activeSecurityMode === 'fake') return showToast("Blocked in boring mode", true);
+            const item = vaultData.find(x => x.id === snap.id); if (!item) return showToast("That model is gone, so I can't undo", true);
+            if (vgSig(vgGalleryOf(item)) !== expectSig) return showToast("The pictures changed since, so I can't undo safely", true);
+            Object.assign(item, { gallery: snap.gallery, img: snap.img, imgPos: snap.imgPos, imgScale: snap.imgScale, updatedAt: snap.updatedAt }); if (snap.favPics) item.favPics = snap.favPics; else delete item.favPics;
+            try { await vgPut(item); } catch (e) { console.error(e); return showToast("Undo failed", true); }
+            revokeMappedUrl(item.id); refreshData(); showToast("Pictures restored");
+            if (viewerCurrentItemId == snap.id && document.getElementById('viewer-img-container')) { viewerGallery = snap.gallery.length ? snap.gallery : (snap.img ? [snap.img] : []); viewerCurrentIdx = Math.min(viewerCurrentIdx, Math.max(0, viewerGallery.length - 1)); vgRevoke(); if (document.getElementById('viewer-grid')) vgRenderBody(); updateViewerImageDisplay(); }
+        }
+        // hook into the existing viewer functions (so every call site gets the new behaviour)
+        const _origUpdateViewer = updateViewerImageDisplay; updateViewerImageDisplay = function () { const r = _origUpdateViewer.apply(this, arguments); try { viewerRefreshChrome(); } catch (e) { console.error(e); } return r; };
+        const _origCloseViewer = closeViewModal; closeViewModal = function () { try { viewerGridClose(true); viewerInfoClose(); } catch (e) {} return _origCloseViewer.apply(this, arguments); };
+        const _origOpenView = openView; openView = function () { try { viewerGridClose(true); viewerInfoClose(); } catch (e) {} return _origOpenView.apply(this, arguments); };
+        // keys: while the grid is open, arrows and Delete must not move/discard the whole model
+        window.addEventListener('keydown', e => {
+            const grid = document.getElementById('viewer-grid'), panel = document.getElementById('viewer-info-panel'); if (!grid && !panel) return;
+            const fv = document.getElementById('full-viewer'); if (!fv || fv.classList.contains('hidden')) return;
+            if (e.key === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); if (panel) viewerInfoClose(); else if (vgSelecting) vgSetSelecting(false); else viewerGridClose(); return; }
+            if (grid) { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.stopImmediatePropagation(); return; } if (e.key === 'Delete' || e.key === 'Backspace') { e.stopImmediatePropagation(); e.preventDefault(); if (vgSelecting && vgSel.size) vgDelete(); } }
+        }, true);
     </script>
 </body>
 </html>
