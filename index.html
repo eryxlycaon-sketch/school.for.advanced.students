@@ -356,8 +356,17 @@
         .st-filter-btn:active { transform: scale(.96); }
         .st-filter-btn span { opacity: .7; }
         .st-filter-btn.on { background: #e11d48; border-color: #fb7185; }
-        .st-view-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-        .st-view-btn { padding: 6px 12px; border-radius: 99px; font-size: 10px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: #fff; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.22); cursor: pointer; backdrop-filter: blur(6px); }
+        .st-view-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+        #viewer-sheet-body { max-height: 28vh; }
+        #viewer-info-overlay { animation: sheetUp .4s cubic-bezier(.2,.8,.2,1) both; }
+        @keyframes sheetUp { from { opacity: 0; transform: translateY(18px); } }
+        @media (min-width: 1024px) {
+            #viewer-info-overlay h3::after { content: ''; display: block; width: 64px; height: 3px; margin-top: 14px; border-radius: 99px; background: linear-gradient(90deg, #f43f5e, rgba(244,63,94,0)); }
+            #viewer-info-overlay .vtab-btn { background: transparent !important; border-color: transparent !important; border-radius: 0; padding: 10px 2px; margin-bottom: -1px; border-bottom: 2px solid transparent !important; }
+            #viewer-info-overlay .vtab-btn.bg-rose-500 { border-bottom-color: #f43f5e !important; color: #fff; }
+        }
+        @media (min-width: 1024px) { .st-view-btn { padding: 8px 16px; font-size: 11px; } .st-view-row { gap: 10px; } #viewer-sheet-body { max-height: 30vh; } }
+        .st-view-btn { padding: 8px 14px; border-radius: 99px; font-size: 10px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: #fff; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.22); cursor: pointer; backdrop-filter: blur(6px); }
         .st-view-btn.on { background: #e11d48; border-color: #fb7185; }
         .st-view-btn.on[data-status="wishlist"] { background: #0891b2; border-color: #22d3ee; }
         .st-view-btn.on[data-status="progress"] { background: #d97706; border-color: #fbbf24; }
@@ -5687,8 +5696,8 @@ function getLinkTitle(url) {
             let mentionsHTML = '', linkedCount = 0;
             if (item.mentions && item.mentions.length > 0) {
                 linkedCount = item.mentions.length;
-                const mc = item.mentions.map(mName => { const li = vaultData.find(x => x.title && x.title.toLowerCase() === mName.toLowerCase()); const nm = escHtml(String(mName).toLowerCase()); return li ? `<button data-n="${nm}" onclick="event.stopPropagation(); closeViewModal(); setTimeout(() => openView(${li.id}), 300);" class="lk-chip px-2.5 py-1 bg-rose-500/20 hover:bg-rose-500 hover:text-white border border-rose-500/40 text-rose-100 text-[9px] font-black uppercase tracking-wider rounded-lg transition-all active:scale-95 flex items-center gap-1"><i class="fas fa-at opacity-80 text-cyan-300"></i> ${escHtml(li.title)}</button>` : `<span data-n="${nm}" class="lk-chip px-2.5 py-1 bg-white/10 border border-white/20 text-white text-[9px] font-black uppercase tracking-wider rounded-lg flex items-center gap-1"><i class="fas fa-at opacity-80 text-cyan-300"></i> ${escHtml(mName)}</span>`; }).join('');
-                mentionsHTML = `<input type="text" oninput="filterLinked(this)" placeholder="Search linked..." autocomplete="off" class="w-full bg-white/10 rounded-xl px-3 py-2 mb-3 outline-none text-xs text-white border border-white/15"><div class="flex flex-wrap gap-1.5">${mc}</div>`;
+                const mc = item.mentions.map(mName => { const li = vaultData.find(x => x.title && x.title.toLowerCase() === mName.toLowerCase()); const nm = escHtml(String(mName).toLowerCase()); return li ? `<button data-n="${nm}" onclick="event.stopPropagation(); closeViewModal(); setTimeout(() => openView(${li.id}), 300);" class="lk-chip px-2.5 py-1 lg:px-3.5 lg:py-1.5 lg:text-[11px] bg-rose-500/20 hover:bg-rose-500 hover:text-white border border-rose-500/40 text-rose-100 text-[9px] font-black uppercase tracking-wider rounded-lg transition-all active:scale-95 flex items-center gap-1"><i class="fas fa-at opacity-80 text-cyan-300"></i> ${escHtml(li.title)}</button>` : `<span data-n="${nm}" class="lk-chip px-2.5 py-1 lg:px-3.5 lg:py-1.5 lg:text-[11px] bg-white/10 border border-white/20 text-white text-[9px] font-black uppercase tracking-wider rounded-lg flex items-center gap-1"><i class="fas fa-at opacity-80 text-cyan-300"></i> ${escHtml(mName)}</span>`; }).join('');
+                mentionsHTML = `<input type="text" oninput="filterLinked(this)" placeholder="Search linked..." autocomplete="off" class="w-full bg-white/10 rounded-xl px-3 py-2 mb-3 outline-none text-xs lg:text-sm lg:py-2.5 text-white border border-white/15"><div class="flex flex-wrap gap-1.5">${mc}</div>`;
             }
 
             let tagsHTML = '';
@@ -5734,21 +5743,21 @@ function getLinkTitle(url) {
                         <button onclick="downloadViewerSelected();" class="flex-1 px-3 py-2.5 bg-rose-600 hover:bg-rose-500 rounded-lg text-[10px] font-black text-white uppercase tracking-wide"><i class="fas fa-download mr-1"></i> Download</button>
                     </div>
                 </div>
-                <div id="viewer-info-overlay" class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/95 via-black/60 to-transparent pt-16 px-5 sm:px-10 z-[2040] flex flex-col" onclick="event.stopPropagation();">
-                    <div class="max-w-5xl mx-auto w-full flex flex-col">
-                        <button type="button" onclick="viewerSheetToggle()" class="mx-auto py-2 px-10" aria-label="Expand"><span class="block w-12 h-1.5 rounded-full bg-white/30"></span></button>
-                        <div class="flex items-center gap-2 flex-wrap mb-2">
-                            ${item.rarity ? `<span class="bg-gradient-to-r from-rose-600 to-pink-500 text-white text-[10px] font-black uppercase px-3 py-1.5 rounded-lg shadow-[0_5px_15px_rgba(255,20,147,0.4)] tracking-widest border border-rose-400/50">${item.rarity}</span>` : ''}
-                            <span class="text-[10px] font-black text-white tracking-widest uppercase bg-white/10 px-3 py-1.5 rounded-lg border border-white/20"><i class="far fa-clock text-cyan-300 mr-1.5"></i> ${dStr}</span>
+                <div id="viewer-info-overlay" class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/95 via-black/60 to-transparent pt-16 lg:pt-24 px-5 sm:px-10 lg:px-16 z-[2040] flex flex-col" onclick="event.stopPropagation();">
+                    <div class="max-w-5xl mx-auto w-full flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-10 lg:items-end lg:max-w-none lg:mx-0">
+                                                <div class="flex items-center gap-2 flex-wrap mb-2 lg:col-start-1 lg:row-start-1">
+                            ${item.rarity ? `<span class="bg-gradient-to-r from-rose-600 to-pink-500 text-white text-[10px] lg:text-[11px] font-black uppercase px-3 py-1.5 lg:px-3.5 rounded-lg shadow-[0_5px_15px_rgba(255,20,147,0.4)] tracking-widest border border-rose-400/50">${item.rarity}</span>` : ''}
+                            <span class="text-[10px] lg:text-[11px] font-black text-white tracking-widest uppercase bg-white/10 px-3 py-1.5 lg:px-3.5 rounded-lg border border-white/20"><i class="far fa-clock text-cyan-300 mr-1.5"></i> ${dStr}</span>
+                            ${viewerGallery.length ? `<span class="text-[10px] lg:text-[11px] font-black text-white tracking-widest uppercase bg-white/10 px-3 py-1.5 lg:px-3.5 rounded-lg border border-white/20"><i class="far fa-images text-pink-300 mr-1.5"></i> ${viewerGallery.length}</span>` : ''}
                         </div>
-                        <h3 class="text-2xl sm:text-5xl font-black text-white uppercase tracking-tighter drop-shadow-[0_5px_15px_rgba(0,0,0,0.8)]">${crownViewer}${item.title || 'Nameless Tease'}</h3>
-                        <div class="flex gap-2 mt-3 overflow-x-auto">
-                            <button type="button" data-tab="overview" onclick="viewerTab('overview')" class="vtab-btn shrink-0 px-3.5 py-2 rounded-full text-[10px] font-black uppercase tracking-widest border">Overview</button>
-                            ${isIndustry(item) ? `<button type="button" data-tab="roster" onclick="viewerTab('roster')" class="vtab-btn shrink-0 px-3.5 py-2 rounded-full text-[10px] font-black uppercase tracking-widest border"><i class="fas fa-landmark mr-1"></i> Roster (${(item.memberIds || []).length})</button>` : ''}
-                            ${linkedCount ? `<button type="button" data-tab="linked" onclick="viewerTab('linked')" class="vtab-btn shrink-0 px-3.5 py-2 rounded-full text-[10px] font-black uppercase tracking-widest border"><i class="fas fa-link mr-1"></i> Linked (${linkedCount})</button>` : ''}
+                        <h3 class="text-2xl sm:text-5xl lg:text-5xl lg:leading-none lg:col-start-1 lg:row-start-2 font-black text-white uppercase tracking-tighter drop-shadow-[0_5px_15px_rgba(0,0,0,0.8)]">${crownViewer}${item.title || 'Nameless Tease'}</h3>
+                        <div class="flex gap-2 mt-3 overflow-x-auto lg:col-span-2 lg:row-start-3 lg:mt-6 lg:gap-7 lg:border-b lg:border-white/15">
+                            <button type="button" data-tab="overview" onclick="viewerTab('overview')" class="vtab-btn shrink-0 px-3.5 py-2 lg:px-4 lg:py-2 rounded-full text-[10px] lg:text-[11px] font-black uppercase tracking-widest border">Overview</button>
+                            ${isIndustry(item) ? `<button type="button" data-tab="roster" onclick="viewerTab('roster')" class="vtab-btn shrink-0 px-3.5 py-2 lg:px-4 lg:py-2 rounded-full text-[10px] lg:text-[11px] font-black uppercase tracking-widest border"><i class="fas fa-landmark mr-1"></i> Roster (${(item.memberIds || []).length})</button>` : ''}
+                            ${linkedCount ? `<button type="button" data-tab="linked" onclick="viewerTab('linked')" class="vtab-btn shrink-0 px-3.5 py-2 lg:px-4 lg:py-2 rounded-full text-[10px] lg:text-[11px] font-black uppercase tracking-widest border"><i class="fas fa-link mr-1"></i> Linked (${linkedCount})</button>` : ''}
                         </div>
-                        <div id="viewer-sheet-body" class="mt-3 overflow-y-auto custom-scrollbar" style="max-height:28vh;overscroll-behavior:contain">
-                            <div class="vtab-pane" data-tab="overview">
+                        <div id="viewer-sheet-body" class="mt-3 overflow-y-auto custom-scrollbar lg:col-span-2 lg:row-start-4" style="overscroll-behavior:contain">
+                            <div class="vtab-pane flex flex-col gap-4 pb-2" data-tab="overview">
                                 ${needsViewerHTML(item)}${statusViewerHTML(item)}
                                 <div class="flex flex-wrap gap-2">${tagsHTML}</div>
                                 <div class="flex flex-wrap items-center mt-2">${bioHTML}${linksHTML}</div>
@@ -5757,8 +5766,9 @@ function getLinkTitle(url) {
                             <div class="vtab-pane hidden" data-tab="roster">${membersViewerHTML(item)}</div>
                             <div class="vtab-pane hidden" data-tab="linked">${mentionsHTML}</div>
                         </div>
-                        <div class="py-4 mt-3 border-t border-white/15" style="padding-bottom:max(1rem,env(safe-area-inset-bottom))">
-                            <button onclick="closeViewModal(); editItem(${item.id});" class="w-full py-3.5 bg-white/10 hover:bg-white/20 rounded-xl text-[10px] font-black text-white uppercase tracking-widest transition-all border border-white/20 active:scale-95"><i class="fas fa-pen mr-2"></i> Edit</button>
+                        <div class="flex gap-3 mt-4 pt-5 border-t border-white/20 w-full sm:w-auto lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:self-end lg:border-t-0 lg:pt-0 lg:mt-0 lg:!pb-0" style="padding-bottom:max(1.25rem,env(safe-area-inset-bottom))">
+                            <button onclick="closeViewModal(); editItem(${item.id});" class="flex-1 sm:flex-none px-10 py-3.5 bg-gradient-to-r from-rose-600 to-pink-500 hover:from-rose-500 hover:to-pink-400 rounded-xl text-[10px] font-black text-white uppercase tracking-widest transition-all shadow-[0_8px_24px_rgba(244,63,94,0.35)] border border-rose-400/50 active:scale-95"><i class="fas fa-pen mr-2"></i> Edit</button>
+                            <button onclick="closeViewModal(); deleteItem(${item.id});" title="Discard" aria-label="Discard" class="w-12 shrink-0 py-3.5 bg-red-500/15 hover:bg-red-600 rounded-xl text-red-200 hover:text-white border border-red-500/30 transition-all active:scale-95 flex items-center justify-center"><i class="fas fa-trash text-xs"></i></button>
                         </div>
                     </div>
                 </div>
@@ -6402,19 +6412,19 @@ function getLinkTitle(url) {
         }
         function viewerTab(name) {
             document.querySelectorAll('#viewer-info-overlay .vtab-pane').forEach(p => p.classList.toggle('hidden', p.dataset.tab !== name));
-            document.querySelectorAll('#viewer-info-overlay .vtab-btn').forEach(b => { const on = b.dataset.tab === name; b.className = 'vtab-btn shrink-0 px-3.5 py-2 rounded-full text-[10px] font-black uppercase tracking-widest border transition-colors ' + (on ? 'bg-rose-500 border-rose-400 text-white' : 'bg-white/10 border-white/15 text-white/70'); });
+            document.querySelectorAll('#viewer-info-overlay .vtab-btn').forEach(b => { const on = b.dataset.tab === name; b.className = 'vtab-btn shrink-0 px-3.5 py-2 lg:px-4 lg:py-2 rounded-full text-[10px] lg:text-[11px] font-black uppercase tracking-widest border transition-colors ' + (on ? 'bg-rose-500 border-rose-400 text-white' : 'bg-white/10 border-white/15 text-white/70'); });
         }
         function viewerSheetToggle() { const b = document.getElementById('viewer-sheet-body'); if (!b) return; const big = b.dataset.big === '1'; b.dataset.big = big ? '0' : '1'; b.style.maxHeight = big ? '28vh' : '55vh'; }
         function filterLinked(inp) { const q = inp.value.trim().toLowerCase(); document.querySelectorAll('#viewer-info-overlay .lk-chip').forEach(c => { c.style.display = (!q || (c.dataset.n || '').includes(q)) ? '' : 'none'; }); }
         function rosterCardHTML(m, cls, onclick) {
-            return `<button type="button" onclick="${onclick}" class="${cls} relative overflow-hidden rounded-2xl border border-[#d4af37]/40 shadow-[0_8px_24px_rgba(0,0,0,0.55)] active:scale-95 transition-transform group" style="aspect-ratio:3/4"><img src="${memberImg(m)}" loading="lazy" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"><span class="absolute inset-x-0 bottom-0 pt-10 pb-2 px-2 bg-gradient-to-t from-black/90 via-black/50 to-transparent text-left"><span class="block text-[10px] sm:text-[11px] font-black text-white uppercase tracking-wider leading-tight truncate drop-shadow">${escHtml(m.title || '')}</span></span></button>`;
+            return `<button type="button" onclick="${onclick}" class="${cls} relative overflow-hidden rounded-2xl border border-[#d4af37]/40 shadow-[0_8px_24px_rgba(0,0,0,0.55)] active:scale-95 transition-transform group" style="aspect-ratio:3/4"><img src="${memberImg(m)}" loading="lazy" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"><span class="absolute inset-x-0 bottom-0 pt-10 pb-2 px-2 bg-gradient-to-t from-black/90 via-black/50 to-transparent text-left"><span class="block text-[10px] sm:text-[11px] lg:text-xs font-black text-white uppercase tracking-wider leading-tight truncate drop-shadow">${escHtml(m.title || '')}</span></span></button>`;
         }
         function membersViewerHTML(item) {
             if (!isIndustry(item)) return '';
             const ms = memberItemsOf(item);
             const head = `<div class="flex items-center gap-3 mb-3"><i class="fas fa-landmark text-[#d4af37] text-sm"></i><span class="text-[10px] font-black tracking-[0.3em] uppercase text-[#d4af37]">The Roster</span><span class="px-2 py-0.5 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/40 text-[9px] font-black text-[#f3dc8a]">${ms.length}</span><span class="flex-1 h-px bg-gradient-to-r from-[#d4af37]/60 to-transparent"></span>${ms.length > 3 ? `<button type="button" onclick="event.stopPropagation(); openRoster(${item.id});" class="text-[10px] font-black uppercase tracking-widest text-white/80 hover:text-white border border-white/25 hover:border-[#d4af37] rounded-lg px-3 py-1.5 transition-colors">View all <i class="fas fa-expand ml-1"></i></button>` : ''}</div>`;
             const body = ms.length
-                ? `<div class="flex gap-3 overflow-x-auto pb-3 custom-scrollbar" style="scroll-snap-type:x proximity">${ms.map(m => rosterCardHTML(m, 'shrink-0 w-24 sm:w-28', `event.stopPropagation(); closeViewModal(); setTimeout(() => openView(${m.id}), 300);`)).join('')}</div>`
+                ? `<div class="flex gap-3 overflow-x-auto pb-3 custom-scrollbar" style="scroll-snap-type:x proximity">${ms.map(m => rosterCardHTML(m, 'shrink-0 w-24 sm:w-28 lg:w-32', `event.stopPropagation(); closeViewModal(); setTimeout(() => openView(${m.id}), 300);`)).join('')}</div>`
                 : '<span class="text-[10px] text-white/50 italic">No members yet - tap Edit to add</span>';
             return `<div class="mt-3 p-4 rounded-3xl border border-[#d4af37]/25 bg-black/35 backdrop-blur-md">${head}${body}</div>`;
         }
@@ -6841,6 +6851,12 @@ function getLinkTitle(url) {
                 const existingGalleryBlobs = existing ? ((existing.gallery && existing.gallery.length) ? existing.gallery : (existing.img ? [existing.img] : [])) : [];
                 processedItem.gallery = await mergeGalleries(existingGalleryBlobs, importedGalleryBlobs);
                     { const fs = new Set(existing ? (existing.favPics || []).filter(i => i < existingGalleryBlobs.length) : []); (item.favPics || []).forEach(fi => { const bl = importedGalleryBlobs[fi], at = bl ? processedItem.gallery.indexOf(bl) : -1; if (at >= 0) fs.add(at); }); if (fs.size) processedItem.favPics = [...fs].sort((x, y) => x - y); else delete processedItem.favPics; }
+                { const lm = {}; if (existing) Object.entries(existing.picLocs || {}).forEach(([k, t]) => { if (+k < existingGalleryBlobs.length) lm[k] = t; });
+                    if (item.picLocs && Object.keys(item.picLocs).length) {
+                        const hm = new Map(); for (let j = 0; j < processedItem.gallery.length; j++) { const h = await blobHash(processedItem.gallery[j]); if (h && !hm.has(h)) hm.set(h, j); }
+                        for (const [k, t] of Object.entries(item.picLocs)) { const bl = importedGalleryBlobs[+k]; let at = bl ? processedItem.gallery.indexOf(bl) : -1; if (at < 0 && bl) { const h = await blobHash(bl); if (h && hm.has(h)) at = hm.get(h); } if (at >= 0 && lm[at] === undefined) lm[at] = t; }
+                    }
+                    if (Object.keys(lm).length) processedItem.picLocs = lm; else delete processedItem.picLocs; }
                 const firstPic = processedItem.gallery.find(b => !isVideoBlob(b));
                 if (firstPic) processedItem.img = firstPic;
                 else if (processedItem.gallery.some(isVideoBlob)) {
@@ -6853,6 +6869,7 @@ function getLinkTitle(url) {
                     processedItem.urls = mergeStringArrays(existing.urls, item.urls);
                     processedItem.categories = mergeStringArrays(existing.categories, item.categories);
                     processedItem.mentions = mergeStringArrays(existing.mentions, item.mentions);
+                    if (existing.type === 'industry' || item.type === 'industry') { processedItem.type = 'industry'; processedItem.memberIds = [...new Set([...(existing.memberIds || []), ...(item.memberIds || [])])]; }
                 }
 
                 processedItems.push(processedItem);
