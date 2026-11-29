@@ -328,7 +328,10 @@
         #viewer-grid .vg-body { flex: 1; overflow-y: auto; padding: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; align-content: start; }
         #viewer-grid .vg-empty { grid-column: 1 / -1; text-align: center; color: rgba(255,255,255,.6); padding: 60px 0; font-size: 13px; }
         .vg-tile { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: #140b16; border: 2px solid rgba(255,255,255,.12); padding: 0; cursor: pointer; }
-        .vg-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .vg-tile img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity .25s; }
+        .vg-tile img.vg-in { opacity: 1; }
+        .vg-tile:not(.vg-ready) { background: linear-gradient(110deg,#140b16 30%,#2a1730 50%,#140b16 70%); background-size: 200% 100%; animation: vgShimmer 1.2s linear infinite; }
+        @keyframes vgShimmer { to { background-position: -200% 0; } }
         .vg-tile.vg-cur, .vg-tile.vg-sel { border-color: #f43f5e; }
         .vg-tile.vg-sel::after { content: ''; position: absolute; inset: 0; background: rgba(244,63,94,.28); pointer-events: none; }
         .vg-video { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.8); font-size: 22px; background: linear-gradient(135deg,#2a1230,#140b16); }
@@ -3794,7 +3797,7 @@
                     return;
                 }
 
-                if (isViewerOpen && !isEditModalOpen) {
+                if (isViewerOpen && !isEditModalOpen && !targetIsInput) {
                     if (e.key === 'ArrowLeft') { prevViewerImage(); return; }
                     if (e.key === 'ArrowRight') { nextViewerImage(); return; }
 
@@ -5681,14 +5684,11 @@ function getLinkTitle(url) {
 
             let bioHTML = item.bioLink && item.bioLink.trim() ? `<a href="${item.bioLink}" target="_blank" onclick="event.stopPropagation();" class="px-4 py-2 bg-gradient-to-r from-rose-600 to-pink-500 hover:scale-105 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-[0_5px_15px_rgba(255,20,147,0.4)] transition-all flex items-center gap-2 border border-rose-400/50 mt-3 mr-2"><i class="fas fa-star text-yellow-300"></i> UNWRAP ME</a>` : '';
             
-            let mentionsHTML = '';
+            let mentionsHTML = '', linkedCount = 0;
             if (item.mentions && item.mentions.length > 0) {
-                mentionsHTML = `<div class="flex flex-wrap gap-2 mt-4 items-center"><span class="text-[10px] text-rose-300 font-black tracking-widest uppercase mr-2 flex items-center"><i class="fas fa-link mr-1.5"></i> Linked:</span>`;
-                item.mentions.forEach(mName => {
-                    const linkedItem = vaultData.find(x => x.title && x.title.toLowerCase() === mName.toLowerCase());
-                    if (linkedItem) { mentionsHTML += `<button onclick="event.stopPropagation(); closeViewModal(); setTimeout(() => openView(${linkedItem.id}), 300);" class="px-3 py-1.5 bg-rose-500/20 hover:bg-rose-500 hover:text-white border border-rose-500/40 backdrop-blur-md text-rose-100 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all shadow-md active:scale-95 flex items-center gap-1.5"><i class="fas fa-at opacity-80 text-cyan-300"></i> ${linkedItem.title}</button>`; } else { mentionsHTML += `<span class="px-3 py-1.5 bg-white/10 border border-white/20 backdrop-blur-md text-white text-[10px] font-black uppercase tracking-wider rounded-lg flex items-center gap-1.5"><i class="fas fa-at opacity-80 text-cyan-300"></i> ${mName}</span>`; }
-                });
-                mentionsHTML += `</div>`;
+                linkedCount = item.mentions.length;
+                const mc = item.mentions.map(mName => { const li = vaultData.find(x => x.title && x.title.toLowerCase() === mName.toLowerCase()); const nm = escHtml(String(mName).toLowerCase()); return li ? `<button data-n="${nm}" onclick="event.stopPropagation(); closeViewModal(); setTimeout(() => openView(${li.id}), 300);" class="lk-chip px-2.5 py-1 bg-rose-500/20 hover:bg-rose-500 hover:text-white border border-rose-500/40 text-rose-100 text-[9px] font-black uppercase tracking-wider rounded-lg transition-all active:scale-95 flex items-center gap-1"><i class="fas fa-at opacity-80 text-cyan-300"></i> ${escHtml(li.title)}</button>` : `<span data-n="${nm}" class="lk-chip px-2.5 py-1 bg-white/10 border border-white/20 text-white text-[9px] font-black uppercase tracking-wider rounded-lg flex items-center gap-1"><i class="fas fa-at opacity-80 text-cyan-300"></i> ${escHtml(mName)}</span>`; }).join('');
+                mentionsHTML = `<input type="text" oninput="filterLinked(this)" placeholder="Search linked..." autocomplete="off" class="w-full bg-white/10 rounded-xl px-3 py-2 mb-3 outline-none text-xs text-white border border-white/15"><div class="flex flex-wrap gap-1.5">${mc}</div>`;
             }
 
             let tagsHTML = '';
@@ -5705,13 +5705,19 @@ function getLinkTitle(url) {
                 <div class="absolute top-4 sm:top-6 left-4 sm:left-6 flex flex-wrap gap-3 z-[2050]">
                     <button onclick="event.stopPropagation(); toggleClearViewViewer();" class="sm:hidden w-12 h-12 bg-black/40 hover:bg-white/20 text-white rounded-full flex items-center justify-center backdrop-blur-xl border border-white/20 transition-all shadow-lg active:scale-90" title="Hide UI"><i id="toggle-ui-icon" class="fas fa-eye-slash text-sm"></i></button>
                 </div>
-                <div class="absolute top-4 right-4 md:top-6 md:right-6 flex flex-wrap gap-2 sm:gap-3 z-[2050]">
-                    ${viewerGallery.length > 1 ? `<button onclick="event.stopPropagation(); toggleViewerSelectMode();" id="viewer-select-toggle-btn" class="w-10 h-10 sm:w-12 sm:h-12 bg-black/40 hover:bg-white/20 text-white rounded-full flex items-center justify-center backdrop-blur-xl border border-white/20 transition-all shadow-lg active:scale-90" title="Select specific images"><i class="fas fa-check-double text-sm"></i></button>` : ''}
-                    ${viewerGallery.length > 1 ? `<button onclick="event.stopPropagation(); viewerGridOpen();" id="viewer-grid-btn" class="w-10 h-10 sm:w-12 sm:h-12 bg-black/40 hover:bg-white/20 text-white rounded-full flex items-center justify-center backdrop-blur-xl border border-white/20 transition-all shadow-lg active:scale-90" title="Grid view"><i class="fas fa-th-large text-sm"></i></button>` : ''}
+                <div class="absolute top-4 right-4 md:top-6 md:right-6 flex flex-wrap justify-end gap-2 sm:gap-3 z-[2050]" style="max-width:calc(100% - 4.5rem)">
+                    ${viewerGallery.length > 1 ? `<button onclick="event.stopPropagation(); toggleViewerSelectMode();" id="viewer-select-toggle-btn" class="hidden sm:flex w-10 h-10 sm:w-12 sm:h-12 bg-black/40 hover:bg-white/20 text-white rounded-full flex items-center justify-center backdrop-blur-xl border border-white/20 transition-all shadow-lg active:scale-90" title="Select specific images"><i class="fas fa-check-double text-sm"></i></button>` : ''}
+                    ${viewerGallery.length > 1 ? `<button onclick="event.stopPropagation(); viewerGridOpen();" id="viewer-grid-btn" class="hidden sm:flex w-10 h-10 sm:w-12 sm:h-12 bg-black/40 hover:bg-white/20 text-white rounded-full flex items-center justify-center backdrop-blur-xl border border-white/20 transition-all shadow-lg active:scale-90" title="Grid view"><i class="fas fa-th-large text-sm"></i></button>` : ''}
                     <button onclick="event.stopPropagation(); viewerToggleStar();" id="viewer-star-btn" class="w-10 h-10 sm:w-12 sm:h-12 bg-black/40 hover:bg-white/20 text-white rounded-full flex items-center justify-center backdrop-blur-xl border border-white/20 transition-all shadow-lg active:scale-90" title="Star this picture"><i class="far fa-star text-sm"></i></button>
                     <button onclick="event.stopPropagation(); viewerInfoToggle();" id="viewer-info-btn" class="w-10 h-10 sm:w-12 sm:h-12 bg-black/40 hover:bg-white/20 text-white rounded-full flex items-center justify-center backdrop-blur-xl border border-white/20 transition-all shadow-lg active:scale-90" title="Picture info"><i class="fas fa-info text-sm"></i></button>
                     <button onclick="event.stopPropagation(); openBoardPicker([viewerCurrentItemId]);" class="w-10 h-10 sm:w-12 sm:h-12 bg-black/40 hover:bg-white/20 text-white rounded-full flex items-center justify-center backdrop-blur-xl border border-white/20 transition-all shadow-lg active:scale-90" title="Add to a board (B)"><i class="fas fa-bookmark text-sm"></i></button>
-                    <button onclick="event.stopPropagation(); downloadCurrentGallery();" class="w-10 h-10 sm:w-12 sm:h-12 bg-black/40 hover:bg-white/20 text-white rounded-full flex items-center justify-center backdrop-blur-xl border border-white/20 transition-all shadow-lg active:scale-90" title="Download all"><i class="fas fa-download text-sm"></i></button>
+                    <button onclick="event.stopPropagation(); downloadCurrentGallery();" class="hidden sm:flex w-10 h-10 sm:w-12 sm:h-12 bg-black/40 hover:bg-white/20 text-white rounded-full flex items-center justify-center backdrop-blur-xl border border-white/20 transition-all shadow-lg active:scale-90" title="Download all"><i class="fas fa-download text-sm"></i></button>
+                    <div class="relative"><button onclick="event.stopPropagation(); document.getElementById('viewer-more-menu').classList.toggle('hidden');" class="w-10 h-10 sm:w-12 sm:h-12 bg-black/40 hover:bg-white/20 text-white rounded-full flex items-center justify-center backdrop-blur-xl border border-white/20 transition-all shadow-lg active:scale-90" title="More"><i class="fas fa-ellipsis-h text-sm"></i></button>
+                        <div id="viewer-more-menu" class="hidden absolute right-0 top-12 sm:top-14 w-48 rounded-2xl bg-black/90 border border-white/20 backdrop-blur-xl p-1.5 z-[2055] shadow-2xl flex flex-col gap-0.5" onclick="event.stopPropagation(); this.classList.add('hidden');">
+                            ${viewerGallery.length > 1 ? `<button onclick="toggleViewerSelectMode();" class="w-full text-left px-3 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest text-white hover:bg-white/10 flex items-center gap-2 sm:hidden"><i class="fas fa-check-double w-4"></i> Select</button><button onclick="viewerGridOpen();" class="w-full text-left px-3 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest text-white hover:bg-white/10 flex items-center gap-2 sm:hidden"><i class="fas fa-th-large w-4"></i> Grid</button>` : ''}
+                            <button onclick="downloadCurrentGallery();" class="w-full text-left px-3 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest text-white hover:bg-white/10 flex items-center gap-2 sm:hidden"><i class="fas fa-download w-4"></i> Download</button>
+                            <button onclick="closeViewModal(); deleteItem(${item.id});" class="w-full text-left px-3 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest text-white hover:bg-white/10 flex items-center gap-2 !text-red-300 hover:!bg-red-500/30"><i class="fas fa-trash w-4"></i> Discard</button>
+                        </div></div>
                     <button onclick="event.stopPropagation(); closeViewModal();" class="w-10 h-10 sm:w-12 sm:h-12 bg-black/40 hover:bg-red-500 hover:border-red-400 text-white rounded-full flex items-center justify-center backdrop-blur-xl border border-white/20 transition-all shadow-lg active:scale-90"><i class="fas fa-times text-lg"></i></button>
                 </div>
                 <img id="viewer-main-img" src="" decoding="async" class="w-full h-full object-contain pointer-events-auto shadow-2xl" style="transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);" oncontextmenu="return false;">
@@ -5728,26 +5734,37 @@ function getLinkTitle(url) {
                         <button onclick="downloadViewerSelected();" class="flex-1 px-3 py-2.5 bg-rose-600 hover:bg-rose-500 rounded-lg text-[10px] font-black text-white uppercase tracking-wide"><i class="fas fa-download mr-1"></i> Download</button>
                     </div>
                 </div>
-                <div id="viewer-info-overlay" class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black via-black/80 to-transparent pt-32 pb-8 px-5 sm:px-10 z-[2040] flex flex-col justify-end" onclick="event.stopPropagation();">
-                    <div class="max-w-5xl mx-auto w-full flex flex-col gap-4">
-                        <div class="flex items-center gap-3">
+                <div id="viewer-info-overlay" class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/95 via-black/60 to-transparent pt-16 px-5 sm:px-10 z-[2040] flex flex-col" onclick="event.stopPropagation();">
+                    <div class="max-w-5xl mx-auto w-full flex flex-col">
+                        <button type="button" onclick="viewerSheetToggle()" class="mx-auto py-2 px-10" aria-label="Expand"><span class="block w-12 h-1.5 rounded-full bg-white/30"></span></button>
+                        <div class="flex items-center gap-2 flex-wrap mb-2">
                             ${item.rarity ? `<span class="bg-gradient-to-r from-rose-600 to-pink-500 text-white text-[10px] font-black uppercase px-3 py-1.5 rounded-lg shadow-[0_5px_15px_rgba(255,20,147,0.4)] tracking-widest border border-rose-400/50">${item.rarity}</span>` : ''}
-                            <span class="text-[10px] font-black text-white tracking-widest uppercase bg-white/10 px-3 py-1.5 rounded-lg backdrop-blur-md border border-white/20 shadow-sm"><i class="far fa-clock text-cyan-300 mr-1.5"></i> ${dStr}</span>
+                            <span class="text-[10px] font-black text-white tracking-widest uppercase bg-white/10 px-3 py-1.5 rounded-lg border border-white/20"><i class="far fa-clock text-cyan-300 mr-1.5"></i> ${dStr}</span>
                         </div>
-                        <h3 class="text-3xl sm:text-6xl font-black text-white uppercase tracking-tighter drop-shadow-[0_5px_15px_rgba(0,0,0,0.8)]">${crownViewer}${item.title || 'Nameless Tease'}</h3>
-                        ${needsViewerHTML(item)}
-                        ${statusViewerHTML(item)}
-                        ${membersViewerHTML(item)}<div class="flex flex-wrap gap-2 mt-2">${tagsHTML}</div>
-                        <div class="flex flex-wrap items-center mt-2">${bioHTML}${linksHTML}</div>
-                        ${mentionsHTML}${industryChipsHTML(item)}
-                        <div class="flex gap-3 mt-6 pt-6 border-t border-white/20 w-full sm:w-auto">
-                            <button onclick="closeViewModal(); editItem(${item.id});" class="flex-1 sm:flex-none px-8 py-3.5 bg-white/10 hover:bg-white/20 backdrop-blur-xl rounded-xl text-[10px] font-black text-white uppercase tracking-widest transition-all shadow-lg border border-white/20 active:scale-95"><i class="fas fa-pen mr-2"></i> Edit</button>
-                            <button onclick="closeViewModal(); deleteItem(${item.id});" class="flex-1 sm:flex-none px-8 py-3.5 bg-red-500/20 hover:bg-red-600 backdrop-blur-xl rounded-xl text-[10px] font-black text-white uppercase tracking-widest transition-all shadow-lg border border-red-500/30 active:scale-95"><i class="fas fa-trash mr-2"></i> Discard</button>
+                        <h3 class="text-2xl sm:text-5xl font-black text-white uppercase tracking-tighter drop-shadow-[0_5px_15px_rgba(0,0,0,0.8)]">${crownViewer}${item.title || 'Nameless Tease'}</h3>
+                        <div class="flex gap-2 mt-3 overflow-x-auto">
+                            <button type="button" data-tab="overview" onclick="viewerTab('overview')" class="vtab-btn shrink-0 px-3.5 py-2 rounded-full text-[10px] font-black uppercase tracking-widest border">Overview</button>
+                            ${isIndustry(item) ? `<button type="button" data-tab="roster" onclick="viewerTab('roster')" class="vtab-btn shrink-0 px-3.5 py-2 rounded-full text-[10px] font-black uppercase tracking-widest border"><i class="fas fa-landmark mr-1"></i> Roster (${(item.memberIds || []).length})</button>` : ''}
+                            ${linkedCount ? `<button type="button" data-tab="linked" onclick="viewerTab('linked')" class="vtab-btn shrink-0 px-3.5 py-2 rounded-full text-[10px] font-black uppercase tracking-widest border"><i class="fas fa-link mr-1"></i> Linked (${linkedCount})</button>` : ''}
+                        </div>
+                        <div id="viewer-sheet-body" class="mt-3 overflow-y-auto custom-scrollbar" style="max-height:28vh;overscroll-behavior:contain">
+                            <div class="vtab-pane" data-tab="overview">
+                                ${needsViewerHTML(item)}${statusViewerHTML(item)}
+                                <div class="flex flex-wrap gap-2">${tagsHTML}</div>
+                                <div class="flex flex-wrap items-center mt-2">${bioHTML}${linksHTML}</div>
+                                ${industryChipsHTML(item)}
+                            </div>
+                            <div class="vtab-pane hidden" data-tab="roster">${membersViewerHTML(item)}</div>
+                            <div class="vtab-pane hidden" data-tab="linked">${mentionsHTML}</div>
+                        </div>
+                        <div class="py-4 mt-3 border-t border-white/15" style="padding-bottom:max(1rem,env(safe-area-inset-bottom))">
+                            <button onclick="closeViewModal(); editItem(${item.id});" class="w-full py-3.5 bg-white/10 hover:bg-white/20 rounded-xl text-[10px] font-black text-white uppercase tracking-widest transition-all border border-white/20 active:scale-95"><i class="fas fa-pen mr-2"></i> Edit</button>
                         </div>
                     </div>
                 </div>
             </div>`;
             
+            viewerTab(isIndustry(item) && (item.memberIds || []).length ? 'roster' : 'overview');
             modal.classList.remove('hidden'); setTimeout(() => modal.style.opacity = 1, 10);
             attachViewerSwipes(); updateViewerImageDisplay();
         }
@@ -6269,7 +6286,7 @@ function getLinkTitle(url) {
             let championships = 0; let matchesWon = 0;
             if (isEditAction) { const oldData = vaultData.find(x=>x.id===editId); championships = oldData?.championships || 0; matchesWon = oldData?.matchesWon || 0; }
 
-            const e = { id: editId || Date.now(), timestamp: editId ? (vaultData.find(x=>x.id===editId)?.timestamp || Date.now()) : Date.now(), title: t, sectionId: secId, categories: cats, bioLink: bio, urls: links, rarity: document.getElementById('art-rarity').value.trim(), status: normStatus(document.getElementById('status-input').value), isFavorite: editId ? vaultData.find(x=>x.id===editId)?.isFavorite : false, isPinned: editId ? (vaultData.find(x=>x.id===editId)?.isPinned || false) : false, img: coverImg, gallery: finalGallery, imgPos: { x: currentImgPosition.x, y: currentImgPosition.y }, imgScale: currentImgScale || 1, mentions: mentionsList, type: currentItemType, memberIds: currentItemType === 'industry' ? [...currentMemberIds] : [], championships: championships, matchesWon: matchesWon, ...editFavPicsObj(finalGallery), updatedAt: Date.now() }; 
+            const e = { id: editId || Date.now(), timestamp: editId ? (vaultData.find(x=>x.id===editId)?.timestamp || Date.now()) : Date.now(), title: t, sectionId: secId, categories: cats, bioLink: bio, urls: links, rarity: document.getElementById('art-rarity').value.trim(), status: normStatus(document.getElementById('status-input').value), isFavorite: editId ? vaultData.find(x=>x.id===editId)?.isFavorite : false, isPinned: editId ? (vaultData.find(x=>x.id===editId)?.isPinned || false) : false, img: coverImg, gallery: finalGallery, imgPos: { x: currentImgPosition.x, y: currentImgPosition.y }, imgScale: currentImgScale || 1, mentions: mentionsList, type: currentItemType, memberIds: currentItemType === 'industry' ? [...currentMemberIds] : [], championships: championships, matchesWon: matchesWon, ...editFavPicsObj(finalGallery), ...editLocObj(finalGallery), updatedAt: Date.now() }; 
             
             const tx = db.transaction(STORE_NAME, "readwrite"); const store = tx.objectStore(STORE_NAME); store.put(e); 
 
@@ -6307,7 +6324,7 @@ function getLinkTitle(url) {
         function editItem(id) { 
             if(activeSecurityMode === 'fake') return showToast("Blocked in boring mode", true);
             const i = vaultData.find(x => x.id === id); if(!i) return; editId = id; 
-            currentBlobs = i.gallery && i.gallery.length ? i.gallery : (i.img ? [i.img] : []); editFavBlobs = picFavBlobsOf(i); draftPreviewIndex = 0; currentImgPosition = i.imgPos || {x:50,y:50}; currentImgScale = i.imgScale || 1;
+            currentBlobs = i.gallery && i.gallery.length ? i.gallery : (i.img ? [i.img] : []); editFavBlobs = picFavBlobsOf(i); editLocMap = picLocMapOf(i); draftPreviewIndex = 0; currentImgPosition = i.imgPos || {x:50,y:50}; currentImgScale = i.imgScale || 1;
             
             document.getElementById('modal-title').innerText = "Edit Temptation"; document.getElementById('title-input').value = i.title || ''; document.getElementById('section-input').value = i.sectionId || activeSectionId; document.getElementById('category-input').value = i.categories ? i.categories.join(', ') : ''; 
             currentMentionsArray = i.mentions ? [...i.mentions] : []; renderMentionPills(); currentItemType = isIndustry(i) ? 'industry' : 'normal'; currentMemberIds = [...(i.memberIds || [])];
@@ -6383,13 +6400,19 @@ function getLinkTitle(url) {
             tx.oncomplete = () => { try { logActivity('Added', t, 'Created from an industry'); } catch (le) {} refreshData(() => { currentMemberIds.push(e.id); inp.value = ''; memberPickRender(); }); };
             tx.onerror = () => showToast('Could not create model', true);
         }
+        function viewerTab(name) {
+            document.querySelectorAll('#viewer-info-overlay .vtab-pane').forEach(p => p.classList.toggle('hidden', p.dataset.tab !== name));
+            document.querySelectorAll('#viewer-info-overlay .vtab-btn').forEach(b => { const on = b.dataset.tab === name; b.className = 'vtab-btn shrink-0 px-3.5 py-2 rounded-full text-[10px] font-black uppercase tracking-widest border transition-colors ' + (on ? 'bg-rose-500 border-rose-400 text-white' : 'bg-white/10 border-white/15 text-white/70'); });
+        }
+        function viewerSheetToggle() { const b = document.getElementById('viewer-sheet-body'); if (!b) return; const big = b.dataset.big === '1'; b.dataset.big = big ? '0' : '1'; b.style.maxHeight = big ? '28vh' : '55vh'; }
+        function filterLinked(inp) { const q = inp.value.trim().toLowerCase(); document.querySelectorAll('#viewer-info-overlay .lk-chip').forEach(c => { c.style.display = (!q || (c.dataset.n || '').includes(q)) ? '' : 'none'; }); }
         function rosterCardHTML(m, cls, onclick) {
             return `<button type="button" onclick="${onclick}" class="${cls} relative overflow-hidden rounded-2xl border border-[#d4af37]/40 shadow-[0_8px_24px_rgba(0,0,0,0.55)] active:scale-95 transition-transform group" style="aspect-ratio:3/4"><img src="${memberImg(m)}" loading="lazy" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"><span class="absolute inset-x-0 bottom-0 pt-10 pb-2 px-2 bg-gradient-to-t from-black/90 via-black/50 to-transparent text-left"><span class="block text-[10px] sm:text-[11px] font-black text-white uppercase tracking-wider leading-tight truncate drop-shadow">${escHtml(m.title || '')}</span></span></button>`;
         }
         function membersViewerHTML(item) {
             if (!isIndustry(item)) return '';
             const ms = memberItemsOf(item);
-            const head = `<div class="flex items-center gap-3 mb-3"><i class="fas fa-landmark text-[#d4af37] text-sm"></i><span class="text-[10px] font-black tracking-[0.3em] uppercase text-[#d4af37]">We are presenting</span><span class="px-2 py-0.5 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/40 text-[9px] font-black text-[#f3dc8a]">${ms.length}</span><span class="flex-1 h-px bg-gradient-to-r from-[#d4af37]/60 to-transparent"></span>${ms.length > 3 ? `<button type="button" onclick="event.stopPropagation(); openRoster(${item.id});" class="text-[10px] font-black uppercase tracking-widest text-white/80 hover:text-white border border-white/25 hover:border-[#d4af37] rounded-lg px-3 py-1.5 transition-colors">View all <i class="fas fa-expand ml-1"></i></button>` : ''}</div>`;
+            const head = `<div class="flex items-center gap-3 mb-3"><i class="fas fa-landmark text-[#d4af37] text-sm"></i><span class="text-[10px] font-black tracking-[0.3em] uppercase text-[#d4af37]">The Roster</span><span class="px-2 py-0.5 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/40 text-[9px] font-black text-[#f3dc8a]">${ms.length}</span><span class="flex-1 h-px bg-gradient-to-r from-[#d4af37]/60 to-transparent"></span>${ms.length > 3 ? `<button type="button" onclick="event.stopPropagation(); openRoster(${item.id});" class="text-[10px] font-black uppercase tracking-widest text-white/80 hover:text-white border border-white/25 hover:border-[#d4af37] rounded-lg px-3 py-1.5 transition-colors">View all <i class="fas fa-expand ml-1"></i></button>` : ''}</div>`;
             const body = ms.length
                 ? `<div class="flex gap-3 overflow-x-auto pb-3 custom-scrollbar" style="scroll-snap-type:x proximity">${ms.map(m => rosterCardHTML(m, 'shrink-0 w-24 sm:w-28', `event.stopPropagation(); closeViewModal(); setTimeout(() => openView(${m.id}), 300);`)).join('')}</div>`
                 : '<span class="text-[10px] text-white/50 italic">No members yet - tap Edit to add</span>';
@@ -7925,7 +7948,14 @@ function getLinkTitle(url) {
         // ===== PICTURE TOOLS (viewer): Grid view, Select + Delete, Info, Star =====
         // RULE: pictures are never re-encoded or resized. Grid thumbnails are throw-away display copies (never saved);
         // the stored files stay byte-for-byte identical. Per-picture stars live in item.favPics (indices into item.gallery).
-        let editFavBlobs = [];
+        let editFavBlobs = [], editLocMap = new Map(), piLocEdit = false;
+        const picLocOf = (item, i) => { const v = ((item && item.picLocs) || {})[i]; return !v ? null : (typeof v === 'string' ? { n: v } : v); };
+        const locLabel = o => o ? (o.n || (o.lat != null ? o.lat.toFixed(4) + ', ' + o.lon.toFixed(4) : '')) : '';
+        const locUrl = o => (o && o.lat != null) ? 'https://www.google.com/maps?q=' + o.lat + ',' + o.lon : '';
+        function parseCoords(t) { const m = /^\s*(-?\d{1,3}(?:\.\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/.exec(t); if (!m) return null; const la = +m[1], lo = +m[2]; return (Math.abs(la) <= 90 && Math.abs(lo) <= 180) ? { lat: la, lon: lo } : null; }
+        function picLocMapOf(item) { const g = vgGalleryOf(item), m = new Map(); Object.entries(item.picLocs || {}).forEach(([k, t]) => { if (g[k]) m.set(g[k], t); }); return m; }
+        function editLocObj(finalGallery) { if (!editId) return {}; const o = {}; (finalGallery || []).forEach((b, j) => { if (editLocMap.has(b)) o[j] = editLocMap.get(b); }); return Object.keys(o).length ? { picLocs: o } : {}; }
+        function vgRestoreLocs(item, snap) { if (snap.picLocs) item.picLocs = snap.picLocs; else delete item.picLocs; }
         const PIC_META = new WeakMap();
         let vgSel = new Set(), vgSelecting = false, vgUrls = {}, vgIO = null, vgQueue = [], vgBusy = 0, vgToken = 0, piTok = 0, vgBadgeTok = 0;
         const vgItem = () => vaultData.find(x => x.id == viewerCurrentItemId) || null;
@@ -7987,8 +8017,8 @@ function getLinkTitle(url) {
             let box = document.getElementById('viewer-pic-badges');
             if (!box) { box = document.createElement('div'); box.id = 'viewer-pic-badges'; box.className = 'absolute left-1/2 -translate-x-1/2 flex gap-2 z-[2045] pointer-events-none'; cont.appendChild(box); }
             box.style.top = viewerGallery.length > 1 ? '4rem' : '1.5rem'; const chip = (txt, cls) => '<span class="' + cls + ' text-[11px] font-black px-2.5 py-1 rounded-full backdrop-blur-md border">' + txt + '</span>';
-            box.innerHTML = on ? chip('&#9733; Starred', 'bg-amber-500/25 text-amber-200 border-amber-300/40') : ''; const tok = ++vgBadgeTok;
-            const b = viewerGallery[idx]; if (b !== undefined) picMeta(b).then(m => { if (tok === vgBadgeTok && m.gps === true) { const bx = document.getElementById('viewer-pic-badges'); if (bx) bx.insertAdjacentHTML('beforeend', chip('&#128205; Location', 'bg-sky-500/25 text-sky-100 border-sky-300/40')); } });
+            piLocEdit = false; const mloc = picLocOf(item, idx); box.innerHTML = (on ? chip('&#9733; Starred', 'bg-amber-500/25 text-amber-200 border-amber-300/40') : '') + (mloc ? chip('&#128205; ' + escHtml(locLabel(mloc)), 'bg-sky-500/25 text-sky-100 border-sky-300/40') : ''); const tok = ++vgBadgeTok;
+            const b = viewerGallery[idx]; if (b !== undefined) picMeta(b).then(m => { if (tok === vgBadgeTok && m.gps === true && !mloc) { const bx = document.getElementById('viewer-pic-badges'); if (bx) bx.insertAdjacentHTML('beforeend', chip('&#128205; Location', 'bg-sky-500/25 text-sky-100 border-sky-300/40')); } });
             if (document.getElementById('viewer-info-panel')) viewerInfoRender();
         }
         async function viewerToggleStar() {
@@ -8000,6 +8030,32 @@ function getLinkTitle(url) {
         }
 
         // --- Info panel
+        function viewerLocEdit() { piLocEdit = true; viewerInfoRender().then(() => { const i = document.getElementById('pi-loc-input'); if (i) i.focus(); }); }
+        function viewerLocCancel() { piLocEdit = false; viewerInfoRender(); }
+        function viewerLocGps() {
+            if (!navigator.geolocation) return showToast("Location isn't available on this device", true);
+            showToast('Getting your location...');
+            navigator.geolocation.getCurrentPosition(pos => { const i = document.getElementById('pi-loc-input'); if (i) i.value = pos.coords.latitude.toFixed(5) + ', ' + pos.coords.longitude.toFixed(5); }, () => showToast("Couldn't get your location (check the permission)", true), { enableHighAccuracy: true, timeout: 15000 });
+        }
+        async function viewerLocSave(remove) {
+            if (activeSecurityMode === 'fake') return showToast("Blocked in boring mode", true);
+            const item = vgItem(), i = viewerCurrentIdx, inp = document.getElementById('pi-loc-input'); if (!item) return;
+            const t = remove ? '' : (inp ? inp.value.trim().slice(0, 120) : ''); let val = null;
+            if (t) {
+                const c = parseCoords(t);
+                if (c) val = { lat: c.lat, lon: c.lon };
+                else {
+                    const btn = document.getElementById('pi-loc-save'); if (btn) { btn.disabled = true; btn.innerText = 'Searching...'; }
+                    try { const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=' + encodeURIComponent(t)); const j = await r.json(); if (j && j[0]) val = { n: String(j[0].display_name || t).split(',').slice(0, 2).join(',').trim(), lat: +(+j[0].lat).toFixed(6), lon: +(+j[0].lon).toFixed(6) }; } catch (e) {}
+                    if (!val) { showToast("Couldn't find that place. Try coordinates like 23.8103, 90.4125", true); if (btn) { btn.disabled = false; btn.innerText = 'Save'; } return; }
+                }
+            }
+            const locs = Object.assign({}, item.picLocs || {}), before = item.picLocs;
+            if (val) locs[i] = val; else delete locs[i];
+            if (Object.keys(locs).length) item.picLocs = locs; else delete item.picLocs;
+            try { await vgPut(item); } catch (e) { console.error(e); if (before) item.picLocs = before; else delete item.picLocs; return showToast("Couldn't save the location", true); }
+            piLocEdit = false; viewerRefreshChrome();
+        }
         function viewerInfoClose() { const p = document.getElementById('viewer-info-panel'); if (p) p.remove(); piTok++; }
         function viewerInfoToggle() {
             if (document.getElementById('viewer-info-panel')) return viewerInfoClose();
@@ -8012,6 +8068,11 @@ function getLinkTitle(url) {
             const m = await picMeta(b); await picDims(b, m); if (tok !== piTok || !document.getElementById('viewer-info-panel')) return;
             const vid = typeof b !== 'string' && isVideoBlob(b), row = (k, v, cls) => '<div style="display:flex;justify-content:space-between;gap:14px;padding:6px 0;border-top:1px solid rgba(255,255,255,.08)"><span style="opacity:.6">' + k + '</span><span style="font-weight:800;text-align:right" class="' + (cls || '') + '">' + v + '</span></div>';
             let loc = vid ? row('Location', "Can't tell for videos", 'opacity-60') : m.gps === true ? row('Location', '&#128205; Location data found', 'text-sky-300') : m.gps === false ? row('Location', 'No location data') : row('Location', "Can't tell (this format hides it)", 'opacity-60');
+            const item0 = vgItem(), mloc = picLocOf(item0, idx), canLoc = !!item0 && activeSecurityMode !== 'fake';
+            const bt = 'background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:8px;padding:5px 10px;font-weight:800;font-size:11px';
+            if (piLocEdit && canLoc) loc = '<div style="padding:6px 0;border-top:1px solid rgba(255,255,255,.08)"><div style="opacity:.6;margin-bottom:6px">Location</div><input id="pi-loc-input" type="text" maxlength="120" value="' + escHtml(mloc ? (mloc.lat != null ? mloc.lat + ', ' + mloc.lon : mloc.n || '') : '') + '" placeholder="Place name, or 23.8103, 90.4125" autocomplete="off" onkeydown="if(event.key===\'Enter\'){viewerLocSave();}" style="width:100%;box-sizing:border-box;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:8px 10px;color:#fff;font-size:12px;outline:none"><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:8px"><button style="' + bt + ';margin-right:auto" onclick="viewerLocGps()"><i class="fas fa-crosshairs" style="margin-right:5px"></i>Use my location</button>' + (mloc ? '<button style="' + bt + ';color:#fca5a5" onclick="viewerLocSave(true)">Remove</button>' : '') + '<button style="' + bt + '" onclick="viewerLocCancel()">Cancel</button><button id="pi-loc-save" style="' + bt + ';background:#e11d48" onclick="viewerLocSave()">Save</button></div></div>';
+            else if (mloc) { const u = locUrl(mloc); loc = '<div style="padding:6px 0;border-top:1px solid rgba(255,255,255,.08)"><div style="display:flex;justify-content:space-between;gap:14px"><span style="opacity:.6">Location</span><span style="font-weight:800;text-align:right" class="text-sky-300">&#128205; ' + escHtml(locLabel(mloc)) + '</span></div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">' + (u ? '<a href="' + u + '" target="_blank" rel="noopener noreferrer" style="' + bt + ';text-decoration:none"><i class="fas fa-map-marked-alt" style="margin-right:5px"></i>Open in Maps</a>' : '') + (canLoc ? '<button style="' + bt + '" onclick="viewerLocEdit()"><i class="fas fa-pen"></i></button>' : '') + '</div></div>'; }
+            else if (canLoc && !vid) loc += '<div style="text-align:right;padding-bottom:4px"><button style="' + bt + '" onclick="viewerLocEdit()"><i class="fas fa-map-pin" style="margin-right:5px"></i>Add location</button></div>';
             const secs = Math.round(m.dur || 0);
             p.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div style="font-weight:900;font-size:13px;letter-spacing:.08em;text-transform:uppercase">Picture info</div><button data-close="1" style="width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.12);border:0;color:#fff"><i class="fas fa-times" style="font-size:11px"></i></button></div>'
                 + '<div style="font-size:12px">' + row('Picture', (idx + 1) + ' of ' + viewerGallery.length) + row('Type', escHtml(picTypeLabel(m.type)))
@@ -8020,25 +8081,31 @@ function getLinkTitle(url) {
         }
 
         // --- Grid
+        const vgThumbMap = new Map(); let vgWant = new Set();
         function vgThumbUrl(i, b) {
             return (async () => {
                 if (typeof b === 'string') return b;
+                const it = vgItem(), key = it ? it.id + ':' + i + ':' + b.size : null;
+                if (key && vgThumbMap.has(key)) return vgThumbMap.get(key);
                 if (!/^image\/(gif|svg)/i.test(b.type) && !isVideoBlob(b)) {
                     try {
                         const bmp = await createImageBitmap(b, { resizeWidth: 360, resizeQuality: 'medium' }), c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
                         const x = c.getContext('2d'); x.fillStyle = '#140b16'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0); if (bmp.close) bmp.close();
-                        const tb = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.82)); if (tb) { const u = URL.createObjectURL(tb); (vgUrls[i] = vgUrls[i] || []).push(u); return u; }
+                        const tb = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.82));
+                        if (tb) { const u = URL.createObjectURL(tb); if (key) { vgThumbMap.set(key, u); if (vgThumbMap.size > 600) { const k0 = vgThumbMap.keys().next().value; URL.revokeObjectURL(vgThumbMap.get(k0)); vgThumbMap.delete(k0); } } else (vgUrls[i] = vgUrls[i] || []).push(u); return u; }
                     } catch (e) {}
                 }
                 const u = URL.createObjectURL(b); (vgUrls[i] = vgUrls[i] || []).push(u); return u;
             })();
         }
         async function vgLoadTile(i, tok) {
-            const b = viewerGallery[i], tile = document.querySelector('#viewer-grid .vg-tile[data-i="' + i + '"]'); if (!tile || tok !== vgToken || b === undefined) return;
-            const img = tile.querySelector('img'); if (img && !img.getAttribute('src')) { const u = await vgThumbUrl(i, b); if (tok !== vgToken) return; img.src = u; }
-            const m = await picMeta(b); if (tok === vgToken && m.gps === true) { const l = tile.querySelector('.vg-loc'); if (l) l.style.display = ''; }
+            const b = viewerGallery[i], tile = document.querySelector('#viewer-grid .vg-tile[data-i="' + i + '"]'); if (!tile || tok !== vgToken || b === undefined || tile.dataset.l || !vgWant.has(i)) return;
+            tile.dataset.l = '1';
+            const img = tile.querySelector('img'); if (img && !img.getAttribute('src')) { const u = await vgThumbUrl(i, b); if (tok !== vgToken) return; img.onload = () => { img.classList.add('vg-in'); tile.classList.add('vg-ready'); }; img.onerror = () => tile.classList.add('vg-ready'); img.src = u; }
+            const m = await picMeta(b); if (tok === vgToken && (m.gps === true || picLocOf(vgItem(), i))) { const l = tile.querySelector('.vg-loc'); if (l) l.style.display = ''; }
         }
-        function vgPump() { while (vgBusy < 3 && vgQueue.length) { const job = vgQueue.shift(); vgBusy++; job().catch(() => {}).then(() => { vgBusy--; vgPump(); }); } }
+        function vgPump() { while (vgBusy < 6 && vgQueue.length) { const job = vgQueue.shift(); vgBusy++; job().catch(() => {}).then(() => { vgBusy--; vgPump(); }); } }
+        function vgSyncSel() { document.querySelectorAll('#viewer-grid .vg-tile').forEach(t => { const on = vgSel.has(+t.dataset.i); t.classList.toggle('vg-sel', on); const c = t.querySelector('.vg-check'); if (c) c.innerHTML = on ? '<i class="fas fa-check"></i>' : ''; }); vgRenderHeader(); }
         function vgRevoke() { Object.values(vgUrls).forEach(a => a.forEach(u => URL.revokeObjectURL(u))); vgUrls = {}; }
         function vgRenderHeader() {
             const h = document.querySelector('#viewer-grid .vg-head'); if (!h) return; const n = viewerGallery.length, s = vgSel.size;
@@ -8047,15 +8114,15 @@ function getLinkTitle(url) {
                     : (n ? '<button data-act="select" class="vg-btn"><i class="far fa-check-square"></i><span>Select</span></button>' : '') + '<button data-act="closeview" class="vg-btn" title="Close"><i class="fas fa-times"></i></button>') + '</div>';
         }
         function vgRenderBody() {
-            const body = document.querySelector('#viewer-grid .vg-body'); if (!body) return; const item = vgItem(), fav = item ? vgFav(item) : new Set(), tok = ++vgToken; vgQueue = []; if (vgIO) vgIO.disconnect();
+            const body = document.querySelector('#viewer-grid .vg-body'); if (!body) return; const item = vgItem(), fav = item ? vgFav(item) : new Set(), tok = ++vgToken; vgQueue = []; vgWant.clear(); if (vgIO) vgIO.disconnect();
             if (!viewerGallery.length) { body.innerHTML = '<div class="vg-empty">No pictures in this model.</div>'; vgRenderHeader(); return; }
             body.innerHTML = viewerGallery.map((b, i) => {
                 const vid = typeof b !== 'string' && isVideoBlob(b), sel = vgSel.has(i);
-                return '<button type="button" class="vg-tile' + (i === viewerCurrentIdx && !vgSelecting ? ' vg-cur' : '') + (sel ? ' vg-sel' : '') + '" data-i="' + i + '" aria-label="Picture ' + (i + 1) + '">'
+                return '<button type="button" class="vg-tile' + (vid ? ' vg-ready' : '') + (i === viewerCurrentIdx && !vgSelecting ? ' vg-cur' : '') + (sel ? ' vg-sel' : '') + '" data-i="' + i + '" aria-label="Picture ' + (i + 1) + '">'
                     + (vid ? '<div class="vg-video"><i class="fas fa-play"></i></div>' : '<img alt="" decoding="async">') + '<span class="vg-num">' + (i + 1) + '</span>'
                     + (fav.has(i) ? '<span class="vg-star">&#9733;</span>' : '') + '<span class="vg-loc" style="display:none">&#128205;</span>' + (vgSelecting ? '<span class="vg-check">' + (sel ? '<i class="fas fa-check"></i>' : '') + '</span>' : '') + '</button>';
             }).join('');
-            vgIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { vgIO.unobserve(e.target); const i = +e.target.dataset.i; vgQueue.push(() => vgLoadTile(i, tok)); vgPump(); } }), { root: body, rootMargin: '300px 0px' });
+            vgIO = new IntersectionObserver(es => es.forEach(e => { const i = +e.target.dataset.i; if (e.isIntersecting) { vgWant.add(i); if (!e.target.dataset.l) { vgQueue.unshift(() => vgLoadTile(i, tok)); vgPump(); } } else vgWant.delete(i); }), { root: body, rootMargin: '400px 0px' });
             body.querySelectorAll('.vg-tile').forEach(t => vgIO.observe(t)); vgRenderHeader();
         }
         function vgSetSelecting(on) { vgSelecting = !!on; if (!on) vgSel.clear(); vgRenderBody(); }
@@ -8065,7 +8132,7 @@ function getLinkTitle(url) {
             g.addEventListener('click', e => {
                 e.stopPropagation(); const act = e.target.closest('[data-act]'), tile = e.target.closest('.vg-tile');
                 if (act) { const a = act.dataset.act; if (a === 'back') return viewerGridClose(); if (a === 'closeview') return closeViewModal(); if (a === 'select') return vgSetSelecting(true); if (a === 'cancel') return vgSetSelecting(false);
-                    if (a === 'all') { if (vgSel.size === viewerGallery.length) vgSel.clear(); else viewerGallery.forEach((_, i) => vgSel.add(i)); return vgRenderBody(); }
+                    if (a === 'all') { if (vgSel.size === viewerGallery.length) vgSel.clear(); else viewerGallery.forEach((_, i) => vgSel.add(i)); return vgSyncSel(); }
                     if (a === 'dl') return downloadGalleryIndices([...vgSel].sort((x, y) => x - y)); if (a === 'del') return vgDelete(); return; }
                 if (tile) { const i = +tile.dataset.i; if (vgSelecting) { if (vgSel.has(i)) vgSel.delete(i); else vgSel.add(i); const on = vgSel.has(i); tile.classList.toggle('vg-sel', on); const c = tile.querySelector('.vg-check'); if (c) c.innerHTML = on ? '<i class="fas fa-check"></i>' : ''; vgRenderHeader(); }
                     else { viewerCurrentIdx = i; viewerGridClose(); updateViewerImageDisplay(); } }
@@ -8082,7 +8149,7 @@ function getLinkTitle(url) {
             const item = vgItem(); if (!item || !vgSel.size) return; const old = vgGalleryOf(item), del = new Set([...vgSel].filter(i => i < old.length)), n = del.size; if (!n) return;
             const all = n === old.length;
             if (!window.confirm(`Delete ${n} picture${n === 1 ? '' : 's'} from "${item.title || 'this model'}"?${all ? ' That is every picture; the model itself stays.' : ''} You will have a few seconds to undo.`)) return;
-            const snap = { id: item.id, gallery: old.slice(), img: item.img, imgPos: item.imgPos, imgScale: item.imgScale, favPics: item.favPics ? item.favPics.slice() : null, updatedAt: item.updatedAt };
+            const snap = { id: item.id, gallery: old.slice(), img: item.img, imgPos: item.imgPos, imgScale: item.imgScale, favPics: item.favPics ? item.favPics.slice() : null, picLocs: item.picLocs ? Object.assign({}, item.picLocs) : null, updatedAt: item.updatedAt };
             const kept = old.filter((_, i) => !del.has(i)), oldFav = new Set(item.favPics || []), newFav = [];
             old.forEach((_, i) => { if (oldFav.has(i) && !del.has(i)) newFav.push(i - [...del].filter(d => d < i).length); });
             let newImg = kept.find(b => !isVideoBlob(b)) || null;
@@ -8090,7 +8157,8 @@ function getLinkTitle(url) {
             const oldCover = old.find(b => !isVideoBlob(b)) || null, newCover = kept.find(b => !isVideoBlob(b)) || null;
             item.gallery = kept; item.img = newImg; item.updatedAt = Date.now(); if (oldCover !== newCover) { item.imgPos = { x: 50, y: 50 }; item.imgScale = 1; }
             if (newFav.length) item.favPics = newFav; else delete item.favPics;
-            try { await vgPut(item); } catch (e) { console.error(e); Object.assign(item, { gallery: snap.gallery, img: snap.img, imgPos: snap.imgPos, imgScale: snap.imgScale, updatedAt: snap.updatedAt }); if (snap.favPics) item.favPics = snap.favPics; else delete item.favPics; return showToast("Couldn't delete (nothing was changed)", true); }
+            { const nl = {}; Object.entries(item.picLocs || {}).forEach(([k, t]) => { const i = +k; if (!del.has(i)) nl[i - [...del].filter(d => d < i).length] = t; }); if (Object.keys(nl).length) item.picLocs = nl; else delete item.picLocs; }
+            try { await vgPut(item); } catch (e) { console.error(e); Object.assign(item, { gallery: snap.gallery, img: snap.img, imgPos: snap.imgPos, imgScale: snap.imgScale, updatedAt: snap.updatedAt }); if (snap.favPics) item.favPics = snap.favPics; else delete item.favPics; vgRestoreLocs(item, snap); return showToast("Couldn't delete (nothing was changed)", true); }
             revokeMappedUrl(item.id); logActivity("Edited", item.title || "Nameless Tease", `Removed ${n} picture${n === 1 ? '' : 's'}`);
             const after = vgSig(kept); viewerGallery = kept.length ? kept : (newImg ? [newImg] : []); viewerCurrentIdx = Math.min(viewerCurrentIdx, Math.max(0, viewerGallery.length - 1)); vgSel = new Set(); vgSelecting = false;
             vgRevoke(); vgRenderBody(); updateViewerImageDisplay(); refreshData();
@@ -8100,7 +8168,7 @@ function getLinkTitle(url) {
             if (activeSecurityMode === 'fake') return showToast("Blocked in boring mode", true);
             const item = vaultData.find(x => x.id === snap.id); if (!item) return showToast("That model is gone, so I can't undo", true);
             if (vgSig(vgGalleryOf(item)) !== expectSig) return showToast("The pictures changed since, so I can't undo safely", true);
-            Object.assign(item, { gallery: snap.gallery, img: snap.img, imgPos: snap.imgPos, imgScale: snap.imgScale, updatedAt: snap.updatedAt }); if (snap.favPics) item.favPics = snap.favPics; else delete item.favPics;
+            Object.assign(item, { gallery: snap.gallery, img: snap.img, imgPos: snap.imgPos, imgScale: snap.imgScale, updatedAt: snap.updatedAt }); if (snap.favPics) item.favPics = snap.favPics; else delete item.favPics; vgRestoreLocs(item, snap);
             try { await vgPut(item); } catch (e) { console.error(e); return showToast("Undo failed", true); }
             revokeMappedUrl(item.id); refreshData(); showToast("Pictures restored");
             if (viewerCurrentItemId == snap.id && document.getElementById('viewer-img-container')) { viewerGallery = snap.gallery.length ? snap.gallery : (snap.img ? [snap.img] : []); viewerCurrentIdx = Math.min(viewerCurrentIdx, Math.max(0, viewerGallery.length - 1)); vgRevoke(); if (document.getElementById('viewer-grid')) vgRenderBody(); updateViewerImageDisplay(); }
