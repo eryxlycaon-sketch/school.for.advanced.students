@@ -412,7 +412,21 @@
         #lock-overlay.has-bg .lk-bgimg, #lock-overlay.has-bg .lk-bgdim { opacity: 1; }
         #lock-overlay .lk-scene { position: absolute; inset: 0; display: flex; justify-content: center; overflow: hidden; }
         #lock-overlay .lk-hall { position: relative; width: min(100vw, 560px); height: 66%; transform-origin: 50% 50%; transition: transform 1.05s cubic-bezier(0.55, 0, 0.25, 1); }
-        #lock-overlay .lk-hall.open { transform: scale(2.3); }
+        #lock-overlay .lk-hall { transform: translateY(4vh) scale(0.86); }
+        #lock-overlay .lk-hall.open { transform: translateY(0) scale(2.3); }
+        /* the vault is a whole building: night sky, two lit wings, roof line and a pediment over the gate */
+        #lock-overlay .lk-sky { position: absolute; inset: 0; background: radial-gradient(circle at 80% 12%, #fff6e2 0 1.3%, rgba(255,232,196,0.55) 1.7%, rgba(255,200,160,0.16) 4%, transparent 11%), radial-gradient(ellipse at 50% 64%, rgba(255,130,80,0.24), transparent 58%), linear-gradient(#06020a 0%, #170a1b 42%, #35142a 66%, #1a0a14 100%); transition: opacity 0.5s; }
+        #lock-overlay .lk-sky::before { content: ''; position: absolute; inset: 0; background: radial-gradient(1px 1px at 20px 30px, #fff, transparent), radial-gradient(1px 1px at 90px 80px, #ffe8d0, transparent), radial-gradient(1.5px 1.5px at 150px 20px, #fff, transparent), radial-gradient(1px 1px at 60px 130px, #fff, transparent), radial-gradient(1px 1px at 175px 110px, #ffd9e8, transparent); background-size: 200px 160px; -webkit-mask-image: linear-gradient(#000 0, #000 35%, transparent 62%); mask-image: linear-gradient(#000 0, #000 35%, transparent 62%); opacity: 0.8; }
+        #lock-overlay.has-bg .lk-sky { opacity: 0; }
+        #lock-overlay .lk-wing { position: absolute; top: 12%; height: 70%; width: auto; aspect-ratio: 800 / 460; overflow: visible; }
+        #lock-overlay .lk-wing.l { right: 92%; -webkit-mask-image: linear-gradient(to left, #000 45%, transparent 100%); mask-image: linear-gradient(to left, #000 45%, transparent 100%); }
+        #lock-overlay .lk-wing.r { left: 92%; transform: scaleX(-1); -webkit-mask-image: linear-gradient(to left, #000 45%, transparent 100%); mask-image: linear-gradient(to left, #000 45%, transparent 100%); }
+        #lock-overlay.has-bg .lk-wing, #lock-overlay.has-bg .lk-hills { opacity: 0.6; }
+        #lock-overlay .lk-hills { position: absolute; left: 0; width: 100%; top: 44%; height: 34%; transition: opacity 0.5s; }
+        #lock-overlay .lk-lit { animation: lkWin 4.6s ease-in-out infinite alternate; }
+        @keyframes lkWin { 0% { opacity: 0.82; } 45% { opacity: 1; } 60% { opacity: 0.7; } 100% { opacity: 0.95; } }
+        #lock-overlay .lk-pediment { position: absolute; left: -2%; width: 104%; bottom: 99%; height: 15%; filter: drop-shadow(0 -4px 14px rgba(255,170,90,0.28)); }
+        .low-power #lock-overlay .lk-lit { animation: none; }
         #lock-overlay .lk-wall { position: absolute; left: 0; right: 0; top: 22%; height: 58%; background: radial-gradient(ellipse at 50% 55%, rgba(255,170,100,0.30), transparent 55%), linear-gradient(90deg, #1a0e14, #55433a 30%, #6d5a4b 50%, #55433a 70%, #1a0e14), #3a2a2a; box-shadow: inset 0 0 60px rgba(0,0,0,0.55); }
         #lock-overlay .lk-wall::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(0,0,0,0.22) 0 2px, transparent 2px 38px), repeating-linear-gradient(90deg, rgba(0,0,0,0.12) 0 2px, transparent 2px 64px); opacity: 0.7; }
         #lock-overlay.has-bg .lk-wall { opacity: 0.55; }
@@ -1117,7 +1131,35 @@
     <div id="lock-overlay">
         <div class="lk-bgimg"></div><div class="lk-bgdim"></div>
         <div class="lk-scene" aria-hidden="true">
+            <div class="lk-sky"></div>
+            <svg class="lk-hills" viewBox="0 0 1600 300" preserveAspectRatio="none"><defs><linearGradient id="hl1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d1333"/><stop offset="1" stop-color="#12060f"/></linearGradient></defs><path d="M0 170C150 110 300 140 450 120S760 70 900 118 1250 90 1400 130 1550 120 1600 140V300H0Z" fill="url(#hl1)" opacity=".85"/><path d="M0 222C200 172 380 212 560 182S920 162 1100 196 1450 172 1600 202V300H0Z" fill="#0d050c"/><g fill="#07030a"><path d="M130 236q-16-80 0-130 16 50 0 130z"/><path d="M168 240q-11-60 0-98 11 38 0 98z"/><path d="M1470 236q-16-80 0-130 16 50 0 130z"/><path d="M1432 240q-11-60 0-98 11 38 0 98z"/><path d="M330 230q-10-55 0-90 10 35 0 90z"/><path d="M1270 230q-10-55 0-90 10 35 0 90z"/></g></svg>
             <div class="lk-hall">
+                <svg class="lk-pediment" viewBox="0 0 400 84" preserveAspectRatio="none"><defs><linearGradient id="pdS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4e9d0"/><stop offset="1" stop-color="#b09a72"/></linearGradient><radialGradient id="pdG" cx=".5" cy="1" r="1"><stop offset="0" stop-color="#7a2f4c"/><stop offset="1" stop-color="#1f0f18"/></radialGradient></defs><polygon points="0,84 200,0 400,84" fill="url(#pdS)"/><polygon points="38,80 200,13 362,80" fill="url(#pdG)"/><path d="M200 80L200 16M200 80L150 32M200 80L250 32M200 80L108 54M200 80L292 54M200 80L74 72M200 80L326 72" stroke="#d9b45a" stroke-opacity=".5" stroke-width="1"/><path d="M200 38l-16 6v14c0 10 7 17 16 21 9-4 16-11 16-21V44z" fill="#e0527f" stroke="#ffd1df" stroke-width="1.5"/><path d="M200 66c-9-6-13-10-13-15 0-4 3-6 6-6 3 0 5 2 7 4 2-2 4-4 7-4 3 0 6 2 6 6 0 5-4 9-13 15z" fill="#2a0715"/><polygon points="0,84 200,0 400,84" fill="none" stroke="#b89239" stroke-width="2.2"/><path d="M0 83H400" stroke="#8a6c5e" stroke-width="4"/></svg>
+                <svg class="lk-wing l" viewBox="0 0 800 460" preserveAspectRatio="xMaxYMid meet"><defs><linearGradient id="wS" x1="0" x2="1"><stop offset="0" stop-color="#1b1017"/><stop offset=".6" stop-color="#3a2631"/><stop offset="1" stop-color="#5e4442"/></linearGradient>
+<linearGradient id="wC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a5e53"/><stop offset="1" stop-color="#2a1a22"/></linearGradient>
+<linearGradient id="wL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe4a6"/><stop offset=".55" stop-color="#ff9a4a"/><stop offset="1" stop-color="#b24a1e"/></linearGradient>
+<pattern id="wB" width="64" height="32" patternUnits="userSpaceOnUse"><path d="M0 .5H64M0 16.5H64M32 0V16M0 16V32M64 16V32" stroke="#000" stroke-opacity=".3" fill="none"/><path d="M1 1.5H63M1 17.5H63" stroke="#fff" stroke-opacity=".07" fill="none"/></pattern>
+<pattern id="wP" width="20" height="20" patternUnits="userSpaceOnUse"><rect x="7" y="2" width="6" height="16" rx="2.5" fill="#6b5148"/></pattern>
+<pattern id="wT" width="14" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#9a7a69"/></pattern>
+<filter id="wG" x="-60%" y="-40%" width="220%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
+<g id="wA"><ellipse cx="0" cy="74" rx="46" ry="74" fill="#ff9a4a" opacity=".55" filter="url(#wG)"/><path d="M-31 126V36a31 31 0 0 1 62 0V126Z" fill="#2b1a24"/><path d="M-25 120V36a25 25 0 0 1 50 0V120Z" fill="url(#wL)"/><path d="M0 11V120M-25 64H25" stroke="#2b1a24" stroke-width="3"/><rect x="-38" y="120" width="76" height="9" rx="2" fill="#7a5e53"/></g>
+<g id="wa"><path d="M-31 126V36a31 31 0 0 1 62 0V126Z" fill="#2b1a24"/><path d="M-25 120V36a25 25 0 0 1 50 0V120Z" fill="#150b14"/><path d="M0 11V120M-25 64H25" stroke="#2b1a24" stroke-width="3"/><rect x="-38" y="120" width="76" height="9" rx="2" fill="#7a5e53"/></g>
+<g id="wR"><ellipse cx="0" cy="48" rx="44" ry="52" fill="#ff9a4a" opacity=".5" filter="url(#wG)"/><path d="M-42 -2L0 -26 42 -2Z" fill="#7a5e53"/><rect x="-33" y="0" width="66" height="102" fill="#2b1a24"/><rect x="-27" y="6" width="54" height="90" fill="url(#wL)"/><path d="M0 6V96M-27 51H27" stroke="#2b1a24" stroke-width="3"/><rect x="-40" y="100" width="80" height="9" rx="2" fill="#7a5e53"/></g>
+<g id="wr"><path d="M-42 -2L0 -26 42 -2Z" fill="#7a5e53"/><rect x="-33" y="0" width="66" height="102" fill="#2b1a24"/><rect x="-27" y="6" width="54" height="90" fill="#150b14"/><path d="M0 6V96M-27 51H27" stroke="#2b1a24" stroke-width="3"/><rect x="-40" y="100" width="80" height="9" rx="2" fill="#7a5e53"/></g>
+<g id="wQ"><rect width="26" height="335" fill="#4a3338"/><rect width="3" height="335" fill="#fff" opacity=".1"/><path d="M8 0V335M14 0V335M20 0V335" stroke="#000" stroke-opacity=".32" stroke-width="2"/><rect x="-4" y="-9" width="34" height="11" rx="2" fill="#8a6c5e"/><rect x="-4" y="333" width="34" height="11" rx="2" fill="#8a6c5e"/></g></defs><rect y="50" width="800" height="410" fill="url(#wS)"/><rect y="50" width="800" height="410" fill="url(#wB)"/>
+<rect y="6" width="800" height="5" fill="#7a5e53"/><rect y="11" width="800" height="19" fill="url(#wP)"/><rect y="28" width="800" height="5" fill="#7a5e53"/><rect y="33" width="800" height="19" fill="url(#wC)"/><rect y="44" width="800" height="8" fill="url(#wT)"/><rect y="52" width="800" height="3" fill="#b89239"/>
+<use href="#wQ" x="14" y="55"/><use href="#wQ" x="204" y="55"/><use href="#wQ" x="394" y="55"/><use href="#wQ" x="584" y="55"/><use href="#wQ" x="774" y="55"/>
+<rect y="216" width="800" height="18" fill="url(#wC)"/><rect y="216" width="800" height="2" fill="#b89239" opacity=".85"/>
+<g class="lk-lit"><use href="#wA" x="109" y="78"/><use href="#wA" x="489" y="78"/><use href="#wR" x="299" y="268"/><use href="#wR" x="679" y="268"/></g>
+<use href="#wa" x="299" y="78"/><use href="#wa" x="679" y="78"/><use href="#wr" x="109" y="268"/><use href="#wr" x="489" y="268"/>
+<rect y="392" width="800" height="68" fill="url(#wC)"/><rect y="392" width="800" height="68" fill="url(#wB)" opacity=".9"/><rect y="392" width="800" height="3" fill="#b89239" opacity=".7"/><rect y="50" width="800" height="410" fill="#000" opacity=".12"/></svg>
+                <svg class="lk-wing r" viewBox="0 0 800 460" preserveAspectRatio="xMaxYMid meet"><rect y="50" width="800" height="410" fill="url(#wS)"/><rect y="50" width="800" height="410" fill="url(#wB)"/>
+<rect y="6" width="800" height="5" fill="#7a5e53"/><rect y="11" width="800" height="19" fill="url(#wP)"/><rect y="28" width="800" height="5" fill="#7a5e53"/><rect y="33" width="800" height="19" fill="url(#wC)"/><rect y="44" width="800" height="8" fill="url(#wT)"/><rect y="52" width="800" height="3" fill="#b89239"/>
+<use href="#wQ" x="14" y="55"/><use href="#wQ" x="204" y="55"/><use href="#wQ" x="394" y="55"/><use href="#wQ" x="584" y="55"/><use href="#wQ" x="774" y="55"/>
+<rect y="216" width="800" height="18" fill="url(#wC)"/><rect y="216" width="800" height="2" fill="#b89239" opacity=".85"/>
+<g class="lk-lit"><use href="#wA" x="109" y="78"/><use href="#wA" x="489" y="78"/><use href="#wR" x="299" y="268"/><use href="#wR" x="679" y="268"/></g>
+<use href="#wa" x="299" y="78"/><use href="#wa" x="679" y="78"/><use href="#wr" x="109" y="268"/><use href="#wr" x="489" y="268"/>
+<rect y="392" width="800" height="68" fill="url(#wC)"/><rect y="392" width="800" height="68" fill="url(#wB)" opacity=".9"/><rect y="392" width="800" height="3" fill="#b89239" opacity=".7"/><rect y="50" width="800" height="410" fill="#000" opacity=".12"/></svg>
                 <div class="lk-wall"></div>
                 <div class="lk-floor"></div>
                 <div class="lk-floorglow"></div>
