@@ -1123,22 +1123,39 @@
         .low-power .news-ticker-viewport { -webkit-mask-image: none; mask-image: none; }
         .low-power .news-ticker-tag-label { animation: none; }
 
-        /* ===== FANTASTIC HUB ===== */
-        .fh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
-        .fh-card { position: relative; border-radius: 18px; overflow: hidden; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); transition: transform .2s, border-color .2s; }
-        .fh-card:hover { transform: translateY(-3px); border-color: rgba(255,215,0,.5); }
-        .fh-thumb { display: block; aspect-ratio: 16/10; background: rgba(0,0,0,.35); position: relative; overflow: hidden; }
-        .fh-thumb img.fh-real { width: 100%; height: 100%; object-fit: cover; display: block; }
+        /* ===== FANTASTIC HUB (pink) ===== */
+        .fh-hero { position: relative; display: inline-block; padding: 26px 48px; border-radius: 999px; background: linear-gradient(135deg, rgba(255,255,255,0.07), rgba(244,63,94,0.12)); border: 1px solid rgba(251,113,133,0.35); box-shadow: 0 14px 50px rgba(244,63,94,0.28), inset 0 1px 0 rgba(255,255,255,0.12); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+        .fh-title-text { background: linear-gradient(90deg, #ffc9e0, #ff5fa2 45%, #e11d74); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 18px rgba(255,70,150,0.5)); }
+        .fh-sub { color: #fbcfe8; }
+        .fh-input { transition: border-color .2s, box-shadow .2s; }
+        .fh-input:focus { border-color: rgba(244,114,182,0.7); box-shadow: 0 0 0 3px rgba(244,63,94,0.2); }
+        .fh-addbtn { background: linear-gradient(90deg, #f43f5e, #ec4899); box-shadow: 0 8px 24px rgba(244,63,94,0.4); }
+        .fh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
+        .fh-card { position: relative; border-radius: 20px; overflow: hidden; background: linear-gradient(165deg, rgba(255,255,255,0.07), rgba(244,63,94,0.08)); border: 1px solid rgba(251,113,133,0.22); box-shadow: 0 8px 26px rgba(0,0,0,0.35); transition: transform .25s, border-color .25s, box-shadow .25s; animation: fhIn .5s both; animation-delay: calc(var(--i, 0) * 45ms); }
+        .fh-card:hover { transform: translateY(-4px); border-color: rgba(244,114,182,0.75); box-shadow: 0 16px 40px rgba(244,63,94,0.35), 0 0 0 1px rgba(244,114,182,0.25); }
+        @keyframes fhIn { from { opacity: 0; transform: translateY(14px) scale(0.98); } }
+        .fh-thumb { display: block; aspect-ratio: 16/10; background: radial-gradient(circle at 50% 40%, rgba(244,63,94,0.2), rgba(0,0,0,0.5)); position: relative; overflow: hidden; }
+        .fh-thumb::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(22,6,16,0.85), rgba(22,6,16,0) 55%); pointer-events: none; }
+        .fh-thumb img.fh-real { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s; }
+        .fh-card:hover .fh-thumb img.fh-real { transform: scale(1.07); }
+        .fh-play { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(244,63,94,0.88); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 15px; padding-left: 3px; z-index: 2; box-shadow: 0 0 24px rgba(244,63,94,0.7); transition: transform .25s; pointer-events: none; }
+        .fh-card:hover .fh-play { transform: scale(1.12); }
         .fh-logo { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
-        .fh-logo img { width: 44px; height: 44px; border-radius: 10px; }
-        .fh-logo i { font-size: 28px; opacity: .5; color: #fff; }
-        .fh-body { display: block; padding: 10px 12px 12px; text-decoration: none; }
+        .fh-logo img { width: 44px; height: 44px; border-radius: 12px; box-shadow: 0 0 22px rgba(244,63,94,0.4); }
+        .fh-logo i { font-size: 28px; opacity: .6; color: #ff8fc0; }
+        .fh-body { display: block; padding: 11px 14px 14px; text-decoration: none; }
         .fh-title { font-weight: 800; font-size: 12.5px; line-height: 1.3; color: #fff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        .fh-dom { font-size: 10px; opacity: .55; margin-top: 4px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .fh-btns { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; z-index: 2; }
-        .fh-btns button { width: 30px; height: 30px; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; border: 1px solid rgba(255,255,255,.2); font-size: 11px; cursor: pointer; }
+        .fh-dom { font-size: 10px; margin-top: 5px; color: #f9a8d4; opacity: .8; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .fh-btns { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; z-index: 3; }
+        .fh-btns button { width: 30px; height: 30px; border-radius: 50%; background: rgba(20,4,14,0.6); color: #fff; border: 1px solid rgba(251,113,133,0.35); font-size: 11px; cursor: pointer; backdrop-filter: blur(6px); transition: background .2s, transform .2s; }
+        .fh-btns button:hover { background: #f43f5e; transform: scale(1.1); }
+        .fh-empty { text-align: center; padding: 64px 20px; color: #fff; font-size: 12px; line-height: 1.8; opacity: .9; }
+        .fh-empty > i { display: block; font-size: 36px; margin-bottom: 14px; color: #ff5fa2; filter: drop-shadow(0 0 14px rgba(255,80,160,0.7)); }
+        .fh-retry { background: none; border: 0; color: #f9a8d4; font-size: 10px; text-decoration: underline; cursor: pointer; opacity: .8; }
         body.global-blur .fh-thumb img.fh-real { filter: blur(25px) brightness(.5) contrast(1.2); transform: scale(1.15); }
-        #link-pop .lp-fan.on { color: #facc15; opacity: 1; }
+        .low-power .fh-card { animation: none; } .low-power .fh-hero, .low-power .fh-btns button { backdrop-filter: none; -webkit-backdrop-filter: none; }
+        @media (prefers-reduced-motion: reduce) { .fh-card { animation: none; } }
+        #link-pop .lp-fan.on { color: #ff5fa2; opacity: 1; filter: drop-shadow(0 0 6px rgba(255,80,160,0.7)); }
     </style>
 </head>
 <body class="antialiased flex h-screen overflow-hidden global-blur">
@@ -1372,7 +1389,7 @@
                 <i class="fas fa-bookmark w-5 text-amber-300"></i> Mood Boards
             </button>
             <button id="desk-nav-fantastic" onclick="nav('fantastic', this);" class="nav-item sys-nav flex items-center gap-4 px-6 py-3.5 rounded-2xl font-bold w-full text-left opacity-70 hover:opacity-100 text-sm hover:bg-white/5" title="Shortcut: Alt+8">
-                <i class="fas fa-gem w-5 text-amber-300"></i> Fantastic Hub
+                <i class="fas fa-gem w-5 text-pink-400"></i> Fantastic Hub
             </button>
             <button id="desk-nav-stats" onclick="nav('stats', this);" class="nav-item sys-nav flex items-center gap-4 px-6 py-3.5 rounded-2xl font-bold w-full text-left opacity-70 hover:opacity-100 text-sm hover:bg-white/5" title="Shortcut: Alt+2">
                 <i class="fa-solid fa-square-poll-vertical w-5 text-purple-400"></i> Your Dirty Habits
@@ -1610,19 +1627,36 @@
             </section>
 
             <section id="fantastic-page" class="page max-w-6xl mx-auto w-full relative z-10 p-6 pb-28">
-                <div class="text-center mb-6">
-                    <div class="glass-card inline-block px-10 py-6 rounded-full border-yellow-500/30 shadow-[0_10px_40px_rgba(255,215,0,0.15)]">
-                        <h2 class="text-3xl sm:text-5xl font-black mb-2 tracking-tighter uppercase legendary-text drop-shadow-[0_0_25px_rgba(255,215,0,0.4)]"><i class="fas fa-gem"></i> Fantastic Hub</h2>
-                        <p id="fantastic-subtitle" class="text-xs sm:text-sm opacity-80 font-bold uppercase tracking-widest text-yellow-100">Only the best links.</p>
+                <div class="text-center mb-7">
+                    <div class="fh-hero">
+                        <h2 class="text-3xl sm:text-5xl font-black mb-2 tracking-tighter uppercase fh-title-text"><i class="fas fa-gem"></i> Fantastic Hub</h2>
+                        <p id="fantastic-subtitle" class="text-xs sm:text-sm font-bold uppercase tracking-[0.25em] fh-sub">Only the best links.</p>
                     </div>
                 </div>
-                <div class="flex flex-wrap items-center justify-center gap-2 mb-2">
-                    <input id="fh-add-input" type="text" placeholder="Paste a link (or many)..." onkeydown="if(event.key==='Enter')fhAddFromInput()" class="flex-grow max-w-md py-2.5 px-4 rounded-xl outline-none font-semibold text-xs text-white bg-white/5 border border-white/10">
-                    <button onclick="fhAddFromInput()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-yellow-500 to-amber-500 text-black font-black text-xs uppercase tracking-widest"><i class="fas fa-plus"></i> Add</button>
+                <div class="flex flex-wrap items-center justify-center gap-2 mb-3">
+                    <input id="fh-add-input" type="text" placeholder="Paste a link (or many)..." onkeydown="if(event.key==='Enter')fhAddFromInput()" class="fh-input flex-grow max-w-md py-3 px-4 rounded-2xl outline-none font-semibold text-xs text-white bg-white/5 border border-rose-300/20">
+                    <button onclick="fhAddFromInput()" class="fh-addbtn px-5 py-3 rounded-2xl text-white font-black text-xs uppercase tracking-widest active:scale-95 transition"><i class="fas fa-plus"></i> Add</button>
                 </div>
-                <label class="flex items-center justify-center gap-2 text-[10px] text-white opacity-70 mb-6 cursor-pointer" title="YouTube thumbnails always load straight from YouTube. For other websites this sends the full link to microlink.io to fetch the preview image.">
-                    <input id="fh-auto" type="checkbox" onchange="fhToggleAuto(this.checked)"> Auto thumbnails for other sites (sends the link to microlink.io)
-                </label>
+                <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 mb-7">
+                    <label class="flex items-center justify-center gap-2 text-[10px] text-white opacity-80 cursor-pointer" title="YouTube thumbnails always load straight from YouTube. For other websites this sends the full link to microlink.io (and, if that fails, allorigins.win) to find the preview image.">
+                        <input id="fh-auto" type="checkbox" style="accent-color:#ec4899" onchange="fhToggleAuto(this.checked)"> Auto thumbnails for other sites (sends the link to microlink.io, then allorigins.win if needed)
+                    </label>
+                    <button type="button" class="fh-retry" onclick="fhRetryAuto()">Retry failed thumbnails</button>
+                </div>
+                <div class="flex items-center justify-center gap-2 mb-7">
+                    <input id="fh-worker" type="url" placeholder="My thumbnail helper URL (optional) - https://....workers.dev" onchange="fhSetWorker(this.value)" class="fh-input w-full max-w-md py-2 px-3 rounded-xl outline-none font-semibold text-[11px] text-white bg-white/5 border border-rose-300/20" title="Your own free Cloudflare Worker that reads the preview picture of video pages. Only your helper sees the links; nothing goes to third parties.">
+                </div>
+                <details class="max-w-md mx-auto mb-7 text-[11px] text-white" style="opacity:.92">
+                    <summary class="cursor-pointer text-center fh-retry" style="list-style:none">How to set up the helper (one time, free)</summary>
+                    <ol class="list-decimal pl-5 mt-3 space-y-1.5 leading-relaxed">
+                        <li>Make a free account at dash.cloudflare.com.</li>
+                        <li>Workers &amp; Pages &rarr; Create &rarr; Hello World &rarr; Deploy, then tap Edit code.</li>
+                        <li>Delete everything there, paste the code below (tap Copy code), then Deploy.</li>
+                        <li>Copy the https://....workers.dev link it gives you and paste it in the box above.</li>
+                    </ol>
+                    <textarea id="fh-worker-code" readonly rows="7" onclick="this.select()" class="w-full mt-3 p-3 rounded-xl bg-black/40 border border-rose-300/20 text-[10px] font-mono text-pink-100 outline-none"></textarea>
+                    <div class="text-center"><button type="button" onclick="fhCopyWorker()" class="fh-addbtn mt-2 px-5 py-2 rounded-xl text-white font-black text-[10px] uppercase tracking-widest active:scale-95 transition"><i class="fas fa-copy"></i> Copy code</button></div>
+                </details>
                 <div id="fantastic-body"></div>
             </section>
 
@@ -5490,6 +5524,54 @@ function getLinkTitle(url) {
         function fhLoad() { let a = null; try { a = JSON.parse(localStorage.getItem(FH_KEY)); } catch (e) {} return Array.isArray(a) ? a : []; }
         function fhSave(a) { try { localStorage.setItem(FH_KEY, JSON.stringify(a)); return true; } catch (e) { showToast('Storage full - remove a manual thumbnail and try again', true); return false; } }
         function fhAutoOn() { try { return localStorage.getItem(FH_AUTO_KEY) === '1'; } catch (e) { return false; } }
+        const FH_WORKER_SRC = String.raw`// Free Cloudflare Worker: finds the preview picture of a video page and returns {"image": "https://..."}.
+// Deploy: dash.cloudflare.com -> Workers & Pages -> Create -> "Hello World" -> Edit code -> paste this -> Deploy.
+// Then paste the https://NAME.workers.dev link into the "My thumbnail helper URL" box in the Fantastic Hub.
+
+const ALLOW_ORIGIN = '*';   // for more safety set to 'https://YOURNAME.github.io' (no trailing slash)
+const SITES = ['eporner', 'noodlemagazine', 'xhamster', 'xhopen', 'spankbang', 'xvideos', 'pornhub', 'tnaflix', 'mat6tube', 'xnostars', 'bestjavporn', 'fpo.xxx', 'abxxx', 'pornflip', 'youtube.com', 'youtu.be'];
+const COOKIE = 'age_verified=1; ageVerified=1; age_pass=1; over18=1; adult=1; accessAgeDisclaimerPH=1; accessAgeDisclaimerUK=1; platform=pc';
+const PATTERNS = [
+  /<meta[^>]+(?:property|name)=["']og:image(?::secure_url)?["'][^>]*content=["']([^"']+)["']/i,
+  /<meta[^>]+content=["']([^"']+)["'][^>]*(?:property|name)=["']og:image(?::secure_url)?["']/i,
+  /<meta[^>]+(?:property|name)=["']twitter:image(?::src)?["'][^>]*content=["']([^"']+)["']/i,
+  /<meta[^>]+content=["']([^"']+)["'][^>]*(?:property|name)=["']twitter:image(?::src)?["']/i,
+  /<meta[^>]+itemprop=["']thumbnailUrl["'][^>]*content=["']([^"']+)["']/i,
+  /"thumbnailUrl"\s*:\s*\[?\s*"([^"]+)"/i,
+  /<link[^>]+rel=["']image_src["'][^>]*href=["']([^"']+)["']/i
+];
+
+export default {
+  async fetch(req) {
+    const head = { 'Access-Control-Allow-Origin': ALLOW_ORIGIN, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=86400' };
+    const reply = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: head });
+    if (req.method === 'OPTIONS') return new Response(null, { headers: { ...head, 'Access-Control-Allow-Methods': 'GET', 'Access-Control-Allow-Headers': '*' } });
+    let target;
+    try { target = new URL(new URL(req.url).searchParams.get('url')); } catch (e) { return reply({ error: 'bad url' }, 400); }
+    const host = target.hostname.toLowerCase();
+    if (!/^https?:$/.test(target.protocol) || !SITES.some(s => host.includes(s))) return reply({ error: 'site not allowed' }, 403);
+    try {
+      const r = await fetch(target.href, { redirect: 'follow', headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
+        'Accept': 'text/html,application/xhtml+xml', 'Accept-Language': 'en-US,en;q=0.9', 'Cookie': COOKIE } });
+      const html = (await r.text()).slice(0, 500000);
+      for (const re of PATTERNS) {
+        const m = re.exec(html); if (!m) continue;
+        try { const u = new URL(m[1].replace(/&amp;/g, '&').replace(/\\\//g, '/'), r.url).href; if (u.startsWith('https://')) return reply({ image: u }); } catch (e) {}
+      }
+      return reply({ image: '', status: r.status });
+    } catch (e) { return reply({ error: 'fetch failed' }, 502); }
+  }
+};`;
+        function fhFillWorker() { const t = document.getElementById('fh-worker-code'); if (t && !t.value) t.value = FH_WORKER_SRC; }
+        function fhCopyWorker() {
+            const t = document.getElementById('fh-worker-code'); fhFillWorker(); const done = () => showToast('Code copied');
+            const fallback = () => { if (t) { t.select(); try { document.execCommand('copy'); } catch (e) {} } done(); };
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(FH_WORKER_SRC).then(done, fallback); else fallback();
+        }
+        const FH_WORKER_KEY = 'v_max_fh_worker';
+        function fhWorker() { try { const u = localStorage.getItem(FH_WORKER_KEY) || ''; return /^https:\/\//i.test(u) ? u : ''; } catch (e) { return ''; } }
+        function fhSetWorker(v) { v = String(v || '').trim(); try { if (/^https:\/\//i.test(v)) localStorage.setItem(FH_WORKER_KEY, v); else { localStorage.removeItem(FH_WORKER_KEY); if (v) showToast('The helper must be an https link', true); } localStorage.removeItem(FH_PAUSE_KEY); } catch (e) {} _fhFailed.clear(); _fhFails = 0; renderFantastic(); }
         function fhToggleAuto(on) { try { localStorage.setItem(FH_AUTO_KEY, on ? '1' : '0'); } catch (e) {} renderFantastic(); }
         function fhHas(url) { const k = fhNorm(url); return fhLoad().some(x => fhNorm(x.url) === k); }
         function fhNewId() { return 'fh_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
@@ -5540,46 +5622,85 @@ function getLinkTitle(url) {
                 return /^[\w-]{6,15}$/.test(id) ? id : '';
             } catch (e) { return ''; }
         }
-        function fhThumbSrc(r) { if (r.thumb) return r.thumb; if (r.thumbUrl) return r.thumbUrl; const y = fhYtId(r.url); return y ? 'https://img.youtube.com/vi/' + y + '/hqdefault.jpg' : ''; }
+        function fhThumbSrc(r) { if (r.thumb) return r.thumb; if (r.thumbUrl) return r.thumbUrl; const y = fhYtId(r.url); return y ? 'https://i.ytimg.com/vi/' + y + '/hqdefault.jpg' : ''; }
         function fhLogoHTML(url) { return '<div class="fh-logo">' + linkFavHTML(url) + '</div>'; }
         function fhThumbHTML(r) {
             const src = fhThumbSrc(r); if (!src) return fhLogoHTML(r.url);
             return '<img class="fh-real" src="' + escHtml(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="fhImgFail(this)">';
         }
-        function fhImgFail(img) { const t = img.closest('.fh-thumb'); if (t) t.innerHTML = fhLogoHTML(t.dataset.u || ''); }
+        function fhImgFail(img) {
+            const t = img.closest('.fh-thumb'); if (!t) return; const src = img.getAttribute('src') || '';
+            if (/\/hqdefault\.jpg$/.test(src) && !img.dataset.retry) { img.dataset.retry = '1'; img.src = src.replace('hqdefault', 'mqdefault'); return; } // YouTube: try the smaller still before giving up
+            const card = t.closest('.fh-card');
+            if (card && card.dataset.fh) { const a = fhLoad(), x = a.find(y => y.id === card.dataset.fh);
+                if (x && x.thumbUrl && x.thumbUrl === src && !/images\.weserv\.nl/.test(src)) { x.thumbUrl = 'https://images.weserv.nl/?url=' + encodeURIComponent(src) + '&w=480&h=300&fit=cover&output=jpg&q=78'; fhSave(a); img.src = x.thumbUrl; return; } // picture blocks hot-linking: fetch it through the relay instead
+                if (x && x.thumbUrl && x.thumbUrl === src) { delete x.thumbUrl; x.autoTried = Date.now(); x.autoFail = 1; fhSave(a); } } // a hot-link-blocked picture is dropped, not retried forever
+            const pl = t.querySelector('.fh-play'); t.innerHTML = fhLogoHTML(t.dataset.u || ''); if (pl) t.appendChild(pl);
+        }
         // auto thumbnails for non-YouTube sites: one at a time, only when switched on, result cached in the record
-        const _fhQueue = [], _fhFailed = new Set(); let _fhRunning = false;
+        const _fhQueue = [], _fhFailed = new Set(); let _fhRunning = false, _fhFails = 0; const FH_PAUSE_KEY = 'v_max_fh_pause', FH_RETRY_MS = 3 * 864e5;
+        function fhPausedUntil() { try { return +localStorage.getItem(FH_PAUSE_KEY) || 0; } catch (e) { return 0; } }
+        function fhPause(ms) { try { localStorage.setItem(FH_PAUSE_KEY, String(Date.now() + ms)); } catch (e) {} _fhQueue.length = 0; }
         function fhQueueAuto(r) {
-            if (!fhAutoOn() || r.thumb || r.thumbUrl || r.autoTried || fhYtId(r.url) || _fhFailed.has(r.id) || _fhQueue.includes(r.id)) return;
+            if ((!fhAutoOn() && !fhWorker()) || r.thumb || r.thumbUrl || fhYtId(r.url) || _fhFailed.has(r.id) || _fhQueue.includes(r.id)) return;
+            if (r.autoTried && Date.now() - r.autoTried < FH_RETRY_MS) return; // tried lately (hit or miss): do not hammer the service on every page load
+            if (Date.now() < fhPausedUntil()) return;                           // the service asked us to slow down
             _fhQueue.push(r.id); fhRunQueue();
+        }
+        function fhFetch(url, ms) {
+            const ctl = window.AbortController ? new AbortController() : null, to = setTimeout(() => { if (ctl) ctl.abort(); }, ms);
+            return fetch(url, { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer', signal: ctl ? ctl.signal : undefined }).finally(() => clearTimeout(to));
+        }
+        function fhMetaImage(html, base) {
+            const head = String(html || '').slice(0, 250000);
+            const pats = [/<meta[^>]+(?:property|name)=["'](?:og:image(?::secure_url)?|twitter:image(?::src)?)["'][^>]*content=["']([^"']+)["']/i, /<meta[^>]+content=["']([^"']+)["'][^>]*(?:property|name)=["'](?:og:image(?::secure_url)?|twitter:image(?::src)?)["']/i, /<link[^>]+rel=["']image_src["'][^>]*href=["']([^"']+)["']/i];
+            for (const re of pats) { const m = re.exec(head); if (m) { try { const u = new URL(m[1].replace(/&amp;/g, '&'), base).href; if (/^https:\/\//i.test(u)) return u; } catch (e) {} } }
+            return '';
+        }
+        async function fhGrab(r) {
+            const page = safeLinkHref(r.url); let limited = false, w = fhWorker();
+            if (w) { try { const res = await fhFetch(w + (w.includes('?') ? '&' : '?') + 'url=' + encodeURIComponent(page), 15000); if (res.ok) { const j = await res.json(); if (j && j.image && /^https:\/\//i.test(j.image)) return { img: j.image }; } } catch (e) {} }
+            if (!fhAutoOn()) return { img: '', limited: false };
+            try { const res = await fhFetch('https://api.microlink.io/?url=' + encodeURIComponent(page), 9000); if (res.status === 429) limited = true; else if (res.ok) { const j = await res.json(), img = j && j.data && j.data.image && j.data.image.url; if (img && /^https:\/\//i.test(img)) return { img: img }; } } catch (e) {}
+            try { const res = await fhFetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(page), 9000); if (res.ok) { const img = fhMetaImage(await res.text(), page); if (img) return { img: img }; } } catch (e) {}
+            return { img: '', limited: limited };
         }
         function fhRunQueue() {
             if (_fhRunning || !_fhQueue.length) return;
+            if (Date.now() < fhPausedUntil()) { _fhQueue.length = 0; return; }
             _fhRunning = true; const id = _fhQueue.shift(), r = fhLoad().find(x => x.id === id);
             if (!r) { _fhRunning = false; return fhRunQueue(); }
-            fetch('https://api.microlink.io/?url=' + encodeURIComponent(safeLinkHref(r.url)))
-                .then(res => res.ok ? res.json() : Promise.reject(new Error('http ' + res.status)))
-                .then(j => {
-                    const img = j && j.data && j.data.image && j.data.image.url, a = fhLoad(), x = a.find(y => y.id === id); if (!x) return;
-                    if (img && /^https:\/\//i.test(img)) x.thumbUrl = img; x.autoTried = Date.now(); fhSave(a);
-                    const t = document.querySelector('[data-fh="' + id + '"] .fh-thumb'); if (t && x.thumbUrl) t.innerHTML = fhThumbHTML(x);
-                })
-                .catch(() => { _fhFailed.add(id); })
-                .finally(() => { _fhRunning = false; fhRunQueue(); });
+            fhGrab(r).then(g => {
+                const a = fhLoad(), x = a.find(y => y.id === id); if (!x) return; x.autoTried = Date.now();
+                if (g.img) { _fhFails = 0; x.thumbUrl = g.img; delete x.autoFail; } else { x.autoFail = 1; _fhFails++; _fhFailed.add(id); if (g.limited || _fhFails >= 4) fhPause(3 * 36e5); }
+                fhSave(a);
+                const card = document.querySelector('[data-fh="' + id + '"]'); if (!card) return;
+                const t = card.querySelector('.fh-thumb'); if (t && x.thumbUrl) { const pl = t.querySelector('.fh-play'); t.innerHTML = fhThumbHTML(x); if (pl) t.appendChild(pl); }
+                const d = card.querySelector('.fh-dom'); if (d && !g.img && !d.textContent.includes('no preview')) d.textContent += ' · no preview found';
+            }).catch(() => {}).finally(() => { _fhRunning = false; setTimeout(fhRunQueue, fhWorker() ? 400 : 1200); });
+        }
+        function fhRefetch(id) {
+            if (!fhAutoOn() && !fhWorker()) return showToast('Switch on auto thumbnails first', true);
+            const a = fhLoad(), x = a.find(y => y.id === id); if (!x) return; delete x.thumbUrl; delete x.autoTried; delete x.autoFail; fhSave(a);
+            try { localStorage.removeItem(FH_PAUSE_KEY); } catch (e) {} _fhFailed.delete(id); _fhFails = 0; showToast('Grabbing thumbnail...'); renderFantastic();
+        }
+        function fhRetryAuto() {
+            const a = fhLoad(); a.forEach(x => { if (x.autoFail || (x.autoTried && !x.thumbUrl && !x.thumb)) { delete x.autoTried; delete x.autoFail; } }); fhSave(a);
+            try { localStorage.removeItem(FH_PAUSE_KEY); } catch (e) {} _fhFailed.clear(); _fhFails = 0; showToast(fhAutoOn() ? 'Retrying thumbnails...' : 'Switch on auto thumbnails first'); renderFantastic();
         }
         function renderFantastic() {
             const body = _ge('fantastic-body'); if (!body) return;
-            const sub = _ge('fantastic-subtitle'), auto = _ge('fh-auto'); if (auto) auto.checked = fhAutoOn();
+            const sub = _ge('fantastic-subtitle'), auto = _ge('fh-auto'); if (auto) auto.checked = fhAutoOn(); const wi = _ge('fh-worker'); if (wi && document.activeElement !== wi) wi.value = fhWorker(); fhFillWorker();
             if (activeSecurityMode === 'fake') { body.innerHTML = '<div class="text-center opacity-60 text-sm text-white py-16">Nothing here.</div>'; if (sub) sub.innerText = 'Empty'; return; }
             const list = fhLoad().sort((a, b) => (b.added || 0) - (a.added || 0));
             if (sub) sub.innerText = list.length ? list.length + (list.length === 1 ? ' fantastic link' : ' fantastic links') : 'Only the best links.';
-            if (!list.length) { body.innerHTML = '<div class="text-center text-xs opacity-70 text-white py-16 leading-relaxed">Open any card\'s <b>Links</b> and tap the <i class="fas fa-gem text-yellow-400"></i> beside a link,<br>or paste a link above.</div>'; return; }
-            body.innerHTML = '<div class="fh-grid">' + list.map(r => {
+            if (!list.length) { body.innerHTML = '<div class="fh-empty"><i class="fas fa-gem"></i>Nothing naughty saved yet...<br>Open any card\'s <b>Links</b> and tap the <i class="fas fa-gem" style="color:#ff5fa2"></i> beside a link,<br>or paste one above.</div>'; return; }
+            body.innerHTML = '<div class="fh-grid">' + list.map((r, n) => {
                 const href = escHtml(safeLinkHref(r.url)); let dom = ''; try { dom = new URL(safeLinkHref(r.url)).hostname.replace(/^www\./, ''); } catch (e) { dom = r.url; }
-                return '<div class="fh-card" data-fh="' + escHtml(r.id) + '">'
-                    + '<a class="fh-thumb" data-u="' + escHtml(r.url) + '" href="' + href + '" target="_blank" rel="noopener noreferrer">' + fhThumbHTML(r) + '</a>'
-                    + '<div class="fh-btns"><button type="button" onclick="fhEdit(\'' + escHtml(r.id) + '\')" title="Edit title / thumbnail"><i class="fas fa-pen"></i></button><button type="button" onclick="fhRemove(\'' + escHtml(r.id) + '\')" title="Remove from hub"><i class="fas fa-xmark"></i></button></div>'
-                    + '<a class="fh-body" href="' + href + '" target="_blank" rel="noopener noreferrer"><div class="fh-title">' + escHtml(r.label) + '</div><div class="fh-dom">' + escHtml(dom) + '</div></a></div>';
+                return '<div class="fh-card" data-fh="' + escHtml(r.id) + '" style="--i:' + Math.min(n, 12) + '">'
+                    + '<a class="fh-thumb" data-u="' + escHtml(r.url) + '" href="' + href + '" target="_blank" rel="noopener noreferrer">' + fhThumbHTML(r) + (fhYtId(r.url) ? '<span class="fh-play"><i class="fas fa-play"></i></span>' : '') + '</a>'
+                    + '<div class="fh-btns">' + (fhYtId(r.url) ? '' : '<button type="button" onclick="fhRefetch(\'' + escHtml(r.id) + '\')" title="Grab thumbnail again"><i class="fas fa-rotate"></i></button>') + '<button type="button" onclick="fhEdit(\'' + escHtml(r.id) + '\')" title="Edit title / thumbnail"><i class="fas fa-pen"></i></button><button type="button" onclick="fhRemove(\'' + escHtml(r.id) + '\')" title="Remove from hub"><i class="fas fa-xmark"></i></button></div>'
+                    + '<a class="fh-body" href="' + href + '" target="_blank" rel="noopener noreferrer"><div class="fh-title">' + escHtml(r.label) + '</div><div class="fh-dom">' + escHtml(dom) + (r.autoFail && !r.thumbUrl && !r.thumb ? ' · no preview found' : '') + '</div></a></div>';
             }).join('') + '</div>';
             list.forEach(fhQueueAuto);
         }
@@ -5594,15 +5715,16 @@ function getLinkTitle(url) {
         }
         function fhEdit(id) {
             const r = fhLoad().find(x => x.id === id); if (!r) return;
-            let draft = r.thumb || '';
+            let draft = r.thumb || '', urlDraft = '';
             const bg = document.createElement('div'); bg.id = 'fh-modal'; bg.style.cssText = 'position:fixed;inset:0;z-index:1300;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px';
-            bg.innerHTML = '<div style="width:100%;max-width:380px;border-radius:20px;padding:18px;background:#14141c;border:1px solid rgba(255,255,255,.15);color:#fff">'
-                + '<div style="font-weight:900;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px"><i class="fas fa-gem" style="color:#facc15"></i> Edit link</div>'
+            bg.innerHTML = '<div style="width:100%;max-width:380px;border-radius:22px;padding:18px;background:linear-gradient(160deg,#1c0c18,#12060f);border:1px solid rgba(251,113,133,.35);box-shadow:0 20px 60px rgba(244,63,94,.25);color:#fff">'
+                + '<div style="font-weight:900;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px"><i class="fas fa-gem" style="color:#ff5fa2"></i> Edit link</div>'
                 + '<input id="fh-e-title" type="text" maxlength="200" style="width:100%;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#fff;font-size:13px;font-weight:700;outline:none;margin-bottom:12px">'
                 + '<div id="fh-e-prev" class="fh-thumb" style="border-radius:14px;margin-bottom:10px"></div>'
                 + '<div style="display:flex;gap:8px;margin-bottom:14px"><button id="fh-e-pick" type="button" style="flex:1;padding:9px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;font-size:11px;font-weight:800"><i class="fas fa-image"></i> Choose thumbnail</button><button id="fh-e-clear" type="button" style="padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;font-size:11px;font-weight:800">Remove</button></div>'
+                + '<div style="display:flex;gap:8px;margin-bottom:14px"><input id="fh-e-url" type="text" placeholder="...or paste an image link (or press Ctrl+V to paste a copied picture)" style="flex:1;min-width:0;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#fff;font-size:11px;outline:none"><button id="fh-e-useurl" type="button" style="padding:9px 14px;border-radius:12px;background:rgba(244,63,94,.25);border:1px solid rgba(251,113,133,.5);color:#fff;font-size:11px;font-weight:800">Use</button></div>'
                 + '<input id="fh-e-file" type="file" accept="image/*" style="display:none">'
-                + '<div style="display:flex;gap:8px"><button id="fh-e-cancel" type="button" style="flex:1;padding:10px;border-radius:12px;background:transparent;border:1px solid rgba(255,255,255,.2);color:#fff;font-size:12px;font-weight:800">Cancel</button><button id="fh-e-save" type="button" style="flex:1;padding:10px;border-radius:12px;background:linear-gradient(90deg,#eab308,#f59e0b);border:0;color:#000;font-size:12px;font-weight:900">Save</button></div></div>';
+                + '<div style="display:flex;gap:8px"><button id="fh-e-cancel" type="button" style="flex:1;padding:10px;border-radius:12px;background:transparent;border:1px solid rgba(255,255,255,.2);color:#fff;font-size:12px;font-weight:800">Cancel</button><button id="fh-e-save" type="button" style="flex:1;padding:10px;border-radius:12px;background:linear-gradient(90deg,#f43f5e,#ec4899);border:0;color:#fff;font-size:12px;font-weight:900;box-shadow:0 6px 18px rgba(244,63,94,.4)">Save</button></div></div>';
             document.body.appendChild(bg);
             const q = s2 => bg.querySelector(s2), prev = q('#fh-e-prev'); prev.dataset.u = r.url; q('#fh-e-title').value = r.label;
             const paint = () => { prev.innerHTML = fhThumbHTML(Object.assign({}, r, { thumb: draft })); };
@@ -5611,12 +5733,27 @@ function getLinkTitle(url) {
             bg.addEventListener('click', e => { if (e.target === bg) close(); });
             q('#fh-e-cancel').onclick = close;
             q('#fh-e-pick').onclick = () => q('#fh-e-file').click();
-            q('#fh-e-clear').onclick = () => { draft = ''; paint(); };
+            q('#fh-e-clear').onclick = () => { draft = ''; urlDraft = ''; paint(); };
+            const useUrl = async () => {
+                const raw = q('#fh-e-url').value.trim(), u = /^https?:\/\//i.test(raw) ? raw : (raw ? 'https://' + raw : ''); if (!u) return;
+                showToast('Fetching picture...');
+                try {
+                    const res = await fetch('https://images.weserv.nl/?url=' + encodeURIComponent(u) + '&w=480&h=300&fit=cover&output=jpg&q=80'); if (!res.ok) throw new Error('http');
+                    const blob = await res.blob(); if (!/^image\//.test(blob.type)) throw new Error('type');
+                    draft = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(blob); }); urlDraft = ''; paint(); showToast('Picture ready - tap Save');
+                } catch (e) {
+                    if (/^https:\/\//i.test(u)) { urlDraft = u; draft = ''; prev.innerHTML = '<img class="fh-real" src="' + escHtml(u) + '" alt="" referrerpolicy="no-referrer" onerror="fhImgFail(this)">'; showToast('Could not copy it - it will load from the link instead'); }
+                    else showToast('Only https image links work', true);
+                }
+            };
+            q('#fh-e-useurl').onclick = useUrl; q('#fh-e-url').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); useUrl(); } });
+            bg.addEventListener('paste', e => { const items = (e.clipboardData && e.clipboardData.items) || []; for (const it of items) { if (it.kind === 'file' && /^image\//.test(it.type)) { const f = it.getAsFile(); if (f) { e.preventDefault(); fhResize(f, 480).then(d => { draft = d; urlDraft = ''; paint(); showToast('Picture pasted - tap Save'); }).catch(() => showToast('Could not read that image', true)); return; } } } });
             q('#fh-e-file').onchange = ev => { const f = ev.target.files && ev.target.files[0]; if (!f) return; fhResize(f, 480).then(d => { draft = d; paint(); }).catch(() => showToast('Could not read that image', true)); };
             q('#fh-e-save').onclick = () => {
                 const a = fhLoad(), x = a.find(y => y.id === id); if (!x) return close();
                 x.label = q('#fh-e-title').value.trim() || getLinkTitle(x.url);
                 if (draft) x.thumb = draft; else delete x.thumb;
+                if (!draft && urlDraft) { x.thumbUrl = urlDraft; delete x.autoFail; delete x.autoTried; }
                 if (fhSave(a)) { close(); renderFantastic(); }
             };
         }
