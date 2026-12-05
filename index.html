@@ -1639,7 +1639,7 @@
                 </div>
                 <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 mb-7">
                     <label class="flex items-center justify-center gap-2 text-[10px] text-white opacity-80 cursor-pointer" title="YouTube thumbnails always load straight from YouTube. For other websites this sends the full link to microlink.io (and, if that fails, allorigins.win) to find the preview image.">
-                        <input id="fh-auto" type="checkbox" style="accent-color:#ec4899" onchange="fhToggleAuto(this.checked)"> Auto thumbnails for other sites (sends the link to microlink.io, then allorigins.win if needed)
+                        <input id="fh-auto" type="checkbox" style="accent-color:#ec4899" onchange="fhToggleAuto(this.checked)"> Auto thumbnails for other sites (sends the link to microlink.io, then allorigins.win if needed; pictures are copied through images.weserv.nl)
                     </label>
                     <button type="button" class="fh-retry" onclick="fhRetryAuto()">Retry failed thumbnails</button>
                 </div>
@@ -5521,17 +5521,39 @@ function getLinkTitle(url) {
         // Thumbnail order: your own picture > auto (YouTube direct; other sites via microlink.io only if switched on) > site logo.
         const FH_KEY = 'v_max_fantastic', FH_AUTO_KEY = 'v_max_fantastic_auto';
         function fhNorm(u) { return String(u || '').trim().toLowerCase().replace(/\/+$/, ''); }
-        function fhLoad() { let a = null; try { a = JSON.parse(localStorage.getItem(FH_KEY)); } catch (e) {} return Array.isArray(a) ? a : []; }
-        function fhSave(a) { try { localStorage.setItem(FH_KEY, JSON.stringify(a)); return true; } catch (e) { showToast('Storage full - remove a manual thumbnail and try again', true); return false; } }
+        let _fhMem = null, _fhDB = null, _fhTimer = 0;
+        function fhLoad() { if (_fhMem) return _fhMem; let a = null; try { a = JSON.parse(localStorage.getItem(FH_KEY)); } catch (e) {} return Array.isArray(a) ? a : []; }
+        function fhPersist() { return new Promise(res => { if (!_fhDB || !_fhMem) return res(false); try { const tx = _fhDB.transaction('data', 'readwrite'); tx.objectStore('data').put(_fhMem, 'list'); tx.oncomplete = () => res(true); tx.onerror = tx.onabort = () => res(false); } catch (e) { res(false); } }); }
+        function fhSave(a) {
+            if (_fhMem === null) { try { localStorage.setItem(FH_KEY, JSON.stringify(a)); return true; } catch (e) { showToast('Storage full - could not save the Hub', true); return false; } }
+            _fhMem = a; clearTimeout(_fhTimer);
+            _fhTimer = setTimeout(async () => { _fhTimer = 0; if (!(await fhPersist())) { try { localStorage.setItem(FH_KEY, JSON.stringify(_fhMem)); } catch (e) { showToast('Storage full - could not save the Hub', true); } } }, 200);
+            return true;
+        }
+        async function fhInit() {
+            let list = null;
+            try { _fhDB = await new Promise(res => { const rq = indexedDB.open('fh_hub', 1); rq.onupgradeneeded = () => rq.result.createObjectStore('data'); rq.onsuccess = () => res(rq.result); rq.onerror = () => res(null); }); } catch (e) { _fhDB = null; }
+            if (_fhDB) { try { list = await new Promise(res => { const g = _fhDB.transaction('data').objectStore('data').get('list'); g.onsuccess = () => res(g.result || null); g.onerror = () => res(null); }); } catch (e) {} }
+            let ls = null; try { ls = JSON.parse(localStorage.getItem(FH_KEY)); } catch (e) {}
+            if (!Array.isArray(list)) list = Array.isArray(ls) ? ls : [];
+            else if (Array.isArray(ls)) ls.forEach(x => { if (x && !list.some(y => y.id === x.id)) list.push(x); }); // anything saved by an older version
+            _fhMem = list;
+            if (_fhDB && await fhPersist()) { try { localStorage.removeItem(FH_KEY); } catch (e) {} }
+            if (typeof activePage !== 'undefined' && activePage === 'fantastic') renderFantastic();
+        }
+        window.addEventListener('pagehide', () => { if (_fhTimer) { clearTimeout(_fhTimer); _fhTimer = 0; fhPersist(); } });
+        fhInit();
         function fhAutoOn() { try { return localStorage.getItem(FH_AUTO_KEY) === '1'; } catch (e) { return false; } }
-        const FH_WORKER_SRC = String.raw`// Free Cloudflare Worker: finds the preview picture of a video page and returns {"image": "https://..."}.
+        const FH_WORKER_SRC = String.raw`// Free Cloudflare Worker for the Fantastic Hub: finds a video page's preview picture and title, and can fetch the picture itself.
 // Deploy: dash.cloudflare.com -> Workers & Pages -> Create -> "Hello World" -> Edit code -> paste this -> Deploy.
 // Then paste the https://NAME.workers.dev link into the "My thumbnail helper URL" box in the Fantastic Hub.
 
 const ALLOW_ORIGIN = '*';   // for more safety set to 'https://YOURNAME.github.io' (no trailing slash)
 const SITES = ['eporner', 'noodlemagazine', 'xhamster', 'xhopen', 'spankbang', 'xvideos', 'pornhub', 'tnaflix', 'mat6tube', 'xnostars', 'bestjavporn', 'fpo.xxx', 'abxxx', 'pornflip', 'youtube.com', 'youtu.be'];
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
+const FB = 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)', TW = 'Twitterbot/1.0';
 const COOKIE = 'age_verified=1; ageVerified=1; age_pass=1; over18=1; adult=1; accessAgeDisclaimerPH=1; accessAgeDisclaimerUK=1; platform=pc';
-const PATTERNS = [
+const IMG = [
   /<meta[^>]+(?:property|name)=["']og:image(?::secure_url)?["'][^>]*content=["']([^"']+)["']/i,
   /<meta[^>]+content=["']([^"']+)["'][^>]*(?:property|name)=["']og:image(?::secure_url)?["']/i,
   /<meta[^>]+(?:property|name)=["']twitter:image(?::src)?["'][^>]*content=["']([^"']+)["']/i,
@@ -5540,27 +5562,82 @@ const PATTERNS = [
   /"thumbnailUrl"\s*:\s*\[?\s*"([^"]+)"/i,
   /<link[^>]+rel=["']image_src["'][^>]*href=["']([^"']+)["']/i
 ];
+const TITLE = [
+  /<meta[^>]+(?:property|name)=["']og:title["'][^>]*content=["']([^"']*)["']/i,
+  /<meta[^>]+content=["']([^"']*)["'][^>]*(?:property|name)=["']og:title["']/i,
+  /<title[^>]*>([^<]*)<\/title>/i
+];
+const allowed = u => SITES.some(s => u.hostname.toLowerCase().includes(s));
+const blocked = (status, html) => status === 403 || status === 429 || status === 503 || /just a moment|attention required|challenge-platform|cf-chl/i.test(html.slice(0, 6000));
+
+function pick(html, base) {
+  const out = { image: '', title: '' };
+  for (const re of IMG) {
+    const m = re.exec(html); if (!m) continue;
+    try { const u = new URL(m[1].replace(/&amp;/g, '&').replace(/\\\//g, '/'), base).href; if (u.startsWith('https://')) { out.image = u; break; } } catch (e) {}
+  }
+  for (const re of TITLE) { const m = re.exec(html); if (m && m[1].trim()) { out.title = m[1].trim().slice(0, 300); break; } }
+  return out;
+}
+async function getHtml(url, ua) {
+  try {
+    const r = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(6000), headers: { 'User-Agent': ua, 'Accept': 'text/html,application/xhtml+xml', 'Accept-Language': 'en-US,en;q=0.9', 'Cookie': COOKIE } });
+    return { status: r.status, html: (await r.text()).slice(0, 500000), url: r.url };
+  } catch (e) { return { status: 0, html: '', url: url }; }
+}
 
 export default {
   async fetch(req) {
-    const head = { 'Access-Control-Allow-Origin': ALLOW_ORIGIN, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=86400' };
-    const reply = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: head });
-    if (req.method === 'OPTIONS') return new Response(null, { headers: { ...head, 'Access-Control-Allow-Methods': 'GET', 'Access-Control-Allow-Headers': '*' } });
+    const q = new URL(req.url).searchParams;
+    const cors = { 'Access-Control-Allow-Origin': ALLOW_ORIGIN };
+    const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=86400' } });
+    if (req.method === 'OPTIONS') return new Response(null, { headers: { ...cors, 'Access-Control-Allow-Methods': 'GET', 'Access-Control-Allow-Headers': '*' } });
+
+    if (q.get('img')) {   // picture mode: fetch the picture with the page as referrer (beats hot-link blocks)
+      let img, ref;
+      try { img = new URL(q.get('img')); ref = new URL(q.get('ref')); } catch (e) { return json({ error: 'bad url' }, 400); }
+      if (img.protocol !== 'https:' || !allowed(ref)) return json({ error: 'not allowed' }, 403);
+      try {
+        const r = await fetch(img.href, { headers: { 'User-Agent': UA, 'Referer': ref.origin + '/', 'Accept': 'image/avif,image/webp,image/*,*/*;q=0.8' } });
+        const type = r.headers.get('content-type') || '';
+        if (!r.ok || !type.startsWith('image/')) return json({ error: 'no image' }, 404);
+        return new Response(r.body, { headers: { ...cors, 'Content-Type': type, 'Cache-Control': 'public, max-age=604800' } });
+      } catch (e) { return json({ error: 'fetch failed' }, 502); }
+    }
+
     let target;
-    try { target = new URL(new URL(req.url).searchParams.get('url')); } catch (e) { return reply({ error: 'bad url' }, 400); }
+    try { target = new URL(q.get('url')); } catch (e) { return json({ error: 'bad url' }, 400); }
+    if (!/^https?:$/.test(target.protocol) || !allowed(target)) return json({ error: 'site not allowed' }, 403);
     const host = target.hostname.toLowerCase();
-    if (!/^https?:$/.test(target.protocol) || !SITES.some(s => host.includes(s))) return reply({ error: 'site not allowed' }, 403);
-    try {
-      const r = await fetch(target.href, { redirect: 'follow', headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
-        'Accept': 'text/html,application/xhtml+xml', 'Accept-Language': 'en-US,en;q=0.9', 'Cookie': COOKIE } });
-      const html = (await r.text()).slice(0, 500000);
-      for (const re of PATTERNS) {
-        const m = re.exec(html); if (!m) continue;
-        try { const u = new URL(m[1].replace(/&amp;/g, '&').replace(/\\\//g, '/'), r.url).href; if (u.startsWith('https://')) return reply({ image: u }); } catch (e) {}
+
+    // eporner: its own public API gives the picture and title without scraping the (bot-protected) page
+    const ep = host.includes('eporner') && /(?:video-|(?:hd-porn|embed|video)\/)([A-Za-z0-9]{8,})/.exec(target.pathname);
+    if (ep) {
+      try {
+        const r = await fetch('https://www.eporner.com/api/v2/video/id/?id=' + ep[1] + '&thumbsize=big&format=json', { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(8000) });
+        if (r.ok) {
+          const d = await r.json(), th = d.thumbs || [];
+          const image = (d.default_thumb && d.default_thumb.src) || (th.length ? th[Math.floor(th.length / 2)].src : '');
+          if (image) return json({ image: image, title: d.title || '', why: 'ok', via: 'eporner-api' });
+        }
+      } catch (e) {}
+    }
+
+    // other sites: read the page; if the site blocks us, retry as a link-preview bot and (xhamster) on its other addresses
+    const hosts = [host];
+    if (/xhamster|xhopen/.test(host)) for (const h of ['xhamster.com', 'm.xhamster.com']) if (!hosts.includes(h)) hosts.push(h);
+    let why = 'no-image', title = '';
+    for (const h of hosts) {
+      const u = new URL(target.href); u.hostname = h;
+      for (const ua of [UA, FB, TW]) {
+        const g = await getHtml(u.href, ua);
+        if (blocked(g.status, g.html)) { why = 'blocked'; continue; }
+        const o = pick(g.html, g.url); if (!title) title = o.title;
+        if (o.image) return json({ image: o.image, title: title, why: 'ok', via: h });
+        why = 'no-image';
       }
-      return reply({ image: '', status: r.status });
-    } catch (e) { return reply({ error: 'fetch failed' }, 502); }
+    }
+    return json({ image: '', title: title, why: why });
   }
 };`;
         function fhFillWorker() { const t = document.getElementById('fh-worker-code'); if (t && !t.value) t.value = FH_WORKER_SRC; }
@@ -5657,42 +5734,68 @@ export default {
             for (const re of pats) { const m = re.exec(head); if (m) { try { const u = new URL(m[1].replace(/&amp;/g, '&'), base).href; if (/^https:\/\//i.test(u)) return u; } catch (e) {} } }
             return '';
         }
-        async function fhGrab(r) {
-            const page = safeLinkHref(r.url); let limited = false, w = fhWorker();
-            if (w) { try { const res = await fhFetch(w + (w.includes('?') ? '&' : '?') + 'url=' + encodeURIComponent(page), 15000); if (res.ok) { const j = await res.json(); if (j && j.image && /^https:\/\//i.test(j.image)) return { img: j.image }; } } catch (e) {} }
-            if (!fhAutoOn()) return { img: '', limited: false };
-            try { const res = await fhFetch('https://api.microlink.io/?url=' + encodeURIComponent(page), 9000); if (res.status === 429) limited = true; else if (res.ok) { const j = await res.json(), img = j && j.data && j.data.image && j.data.image.url; if (img && /^https:\/\//i.test(img)) return { img: img }; } } catch (e) {}
-            try { const res = await fhFetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(page), 9000); if (res.ok) { const img = fhMetaImage(await res.text(), page); if (img) return { img: img }; } } catch (e) {}
-            return { img: '', limited: limited };
+        function fhCleanTitle(t) { const d = document.createElement('textarea'); d.innerHTML = String(t || ''); return d.value.replace(/\s+/g, ' ').trim().slice(0, 140); }
+        function fhMetaTitle(html) {
+            const head = String(html || '').slice(0, 250000);
+            for (const re of [/<meta[^>]+(?:property|name)=["']og:title["'][^>]*content=["']([^"']*)["']/i, /<meta[^>]+content=["']([^"']*)["'][^>]*(?:property|name)=["']og:title["']/i, /<title[^>]*>([^<]*)<\/title>/i]) { const m = re.exec(head); if (m && m[1].trim()) return fhCleanTitle(m[1]); }
+            return '';
         }
+        async function fhGrab(r) {
+            const page = safeLinkHref(r.url); let limited = false, title = '', why = '', w = fhWorker();
+            if (w) { try { const res = await fhFetch(w + (w.includes('?') ? '&' : '?') + 'url=' + encodeURIComponent(page), 45000); if (res.ok) { const j = await res.json(); why = (j && j.why) || ''; if (j && j.title) title = fhCleanTitle(j.title); if (j && j.image && /^https:\/\//i.test(j.image)) return { img: j.image, title: title }; } } catch (e) {} }
+            if (!fhAutoOn()) return { img: '', title: title, limited: false, why: why };
+            try { const res = await fhFetch('https://api.microlink.io/?url=' + encodeURIComponent(page), 9000); if (res.status === 429) limited = true; else if (res.ok) { const j = await res.json(), img = j && j.data && j.data.image && j.data.image.url; if (!title && j && j.data && j.data.title) title = fhCleanTitle(j.data.title); if (img && /^https:\/\//i.test(img)) return { img: img, title: title }; } } catch (e) {}
+            try { const res = await fhFetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(page), 9000); if (res.ok) { const html = await res.text(), img = fhMetaImage(html, page); if (!title) title = fhMetaTitle(html); if (img) return { img: img, title: title }; } } catch (e) {}
+            return { img: '', title: title, limited: limited, why: why };
+        }
+        function fhPaintThumb(id) { const x = fhLoad().find(y => y.id === id), card = document.querySelector('[data-fh="' + id + '"]'), t = card && card.querySelector('.fh-thumb'); if (!x || !t) return; const pl = t.querySelector('.fh-play'); t.innerHTML = fhThumbHTML(x); if (pl) t.appendChild(pl); }
+        const _fhCopyQ = []; let _fhCopying = false;
+        async function fhKeepCopy(id) { // save a small picture of the thumbnail inside the Hub, so it still shows after the original link dies
+            const x0 = fhLoad().find(y => y.id === id); if (!x0 || x0.thumb || !x0.thumbUrl) return;
+            const src = x0.thumbUrl, page = x0.url, w = fhWorker();
+            const grab = async url => { try { const r = await fhFetch(url, 15000); if (!r.ok) return null; const b = await r.blob(); return (/^image\//.test(b.type) && b.size > 500) ? b : null; } catch (e) { return null; } };
+            let blob = w ? await grab(w + (w.includes('?') ? '&' : '?') + 'img=' + encodeURIComponent(src) + '&ref=' + encodeURIComponent(page)) : null;
+            if (!blob) blob = await grab('https://images.weserv.nl/?url=' + encodeURIComponent(src) + '&w=360&h=225&fit=cover&output=jpg&q=72');
+            const a = fhLoad(), y = a.find(z => z.id === id); if (!y) return; y.copyTried = Date.now();
+            if (blob) { try { y.thumb = await fhResize(blob, 360); y.thumbAuto = 1; } catch (e) {} }
+            fhSave(a); fhPaintThumb(id);
+        }
+        function fhQueueCopy(r) {
+            if (!r.thumbUrl || r.thumb || (!fhAutoOn() && !fhWorker()) || (r.copyTried && Date.now() - r.copyTried < FH_RETRY_MS) || _fhCopyQ.includes(r.id)) return;
+            _fhCopyQ.push(r.id); fhRunCopyQ();
+        }
+        function fhRunCopyQ() { if (_fhCopying || !_fhCopyQ.length) return; _fhCopying = true; fhKeepCopy(_fhCopyQ.shift()).catch(() => {}).finally(() => { _fhCopying = false; setTimeout(fhRunCopyQ, 700); }); }
         function fhRunQueue() {
             if (_fhRunning || !_fhQueue.length) return;
             if (Date.now() < fhPausedUntil()) { _fhQueue.length = 0; return; }
             _fhRunning = true; const id = _fhQueue.shift(), r = fhLoad().find(x => x.id === id);
             if (!r) { _fhRunning = false; return fhRunQueue(); }
-            fhGrab(r).then(g => {
+            fhGrab(r).then(async g => {
                 const a = fhLoad(), x = a.find(y => y.id === id); if (!x) return; x.autoTried = Date.now();
-                if (g.img) { _fhFails = 0; x.thumbUrl = g.img; delete x.autoFail; } else { x.autoFail = 1; _fhFails++; _fhFailed.add(id); if (g.limited || _fhFails >= 4) fhPause(3 * 36e5); }
+                if (g.img) { _fhFails = 0; x.thumbUrl = g.img; delete x.autoFail; } else { x.autoFail = 1; x.autoWhy = g.why || ''; _fhFails++; _fhFailed.add(id); if (g.limited || _fhFails >= 4) fhPause(3 * 36e5); }
+                const retitle = g.title && x.label === getLinkTitle(x.url); if (retitle) x.label = g.title;
                 fhSave(a);
-                const card = document.querySelector('[data-fh="' + id + '"]'); if (!card) return;
-                const t = card.querySelector('.fh-thumb'); if (t && x.thumbUrl) { const pl = t.querySelector('.fh-play'); t.innerHTML = fhThumbHTML(x); if (pl) t.appendChild(pl); }
-                const d = card.querySelector('.fh-dom'); if (d && !g.img && !d.textContent.includes('no preview')) d.textContent += ' · no preview found';
+                const card = document.querySelector('[data-fh="' + id + '"]'); if (card) {
+                    if (retitle) { const tt = card.querySelector('.fh-title'); if (tt) tt.textContent = x.label; }
+                    const d = card.querySelector('.fh-dom'); if (d && !g.img && !d.textContent.includes('no preview')) d.textContent += ' · no preview found' + (g.why === 'blocked' ? ' (site blocked the helper)' : '');
+                }
+                if (g.img) { fhPaintThumb(id); await fhKeepCopy(id); }
             }).catch(() => {}).finally(() => { _fhRunning = false; setTimeout(fhRunQueue, fhWorker() ? 400 : 1200); });
         }
         function fhRefetch(id) {
             if (!fhAutoOn() && !fhWorker()) return showToast('Switch on auto thumbnails first', true);
-            const a = fhLoad(), x = a.find(y => y.id === id); if (!x) return; delete x.thumbUrl; delete x.autoTried; delete x.autoFail; fhSave(a);
+            const a = fhLoad(), x = a.find(y => y.id === id); if (!x) return; delete x.thumbUrl; delete x.autoTried; delete x.autoFail; delete x.copyTried; if (x.thumbAuto) { delete x.thumb; delete x.thumbAuto; } fhSave(a);
             try { localStorage.removeItem(FH_PAUSE_KEY); } catch (e) {} _fhFailed.delete(id); _fhFails = 0; showToast('Grabbing thumbnail...'); renderFantastic();
         }
         function fhRetryAuto() {
-            const a = fhLoad(); a.forEach(x => { if (x.autoFail || (x.autoTried && !x.thumbUrl && !x.thumb)) { delete x.autoTried; delete x.autoFail; } }); fhSave(a);
+            const a = fhLoad(); a.forEach(x => { if (x.autoFail || (x.autoTried && !x.thumbUrl && !x.thumb)) { delete x.autoTried; delete x.autoFail; } delete x.copyTried; }); fhSave(a);
             try { localStorage.removeItem(FH_PAUSE_KEY); } catch (e) {} _fhFailed.clear(); _fhFails = 0; showToast(fhAutoOn() ? 'Retrying thumbnails...' : 'Switch on auto thumbnails first'); renderFantastic();
         }
         function renderFantastic() {
             const body = _ge('fantastic-body'); if (!body) return;
             const sub = _ge('fantastic-subtitle'), auto = _ge('fh-auto'); if (auto) auto.checked = fhAutoOn(); const wi = _ge('fh-worker'); if (wi && document.activeElement !== wi) wi.value = fhWorker(); fhFillWorker();
             if (activeSecurityMode === 'fake') { body.innerHTML = '<div class="text-center opacity-60 text-sm text-white py-16">Nothing here.</div>'; if (sub) sub.innerText = 'Empty'; return; }
-            const list = fhLoad().sort((a, b) => (b.added || 0) - (a.added || 0));
+            const list = fhLoad().sort((a, b) => (b.added || 0) - (a.added || 0)); list.forEach(fhQueueCopy);
             if (sub) sub.innerText = list.length ? list.length + (list.length === 1 ? ' fantastic link' : ' fantastic links') : 'Only the best links.';
             if (!list.length) { body.innerHTML = '<div class="fh-empty"><i class="fas fa-gem"></i>Nothing naughty saved yet...<br>Open any card\'s <b>Links</b> and tap the <i class="fas fa-gem" style="color:#ff5fa2"></i> beside a link,<br>or paste one above.</div>'; return; }
             body.innerHTML = '<div class="fh-grid">' + list.map((r, n) => {
@@ -5700,7 +5803,7 @@ export default {
                 return '<div class="fh-card" data-fh="' + escHtml(r.id) + '" style="--i:' + Math.min(n, 12) + '">'
                     + '<a class="fh-thumb" data-u="' + escHtml(r.url) + '" href="' + href + '" target="_blank" rel="noopener noreferrer">' + fhThumbHTML(r) + (fhYtId(r.url) ? '<span class="fh-play"><i class="fas fa-play"></i></span>' : '') + '</a>'
                     + '<div class="fh-btns">' + (fhYtId(r.url) ? '' : '<button type="button" onclick="fhRefetch(\'' + escHtml(r.id) + '\')" title="Grab thumbnail again"><i class="fas fa-rotate"></i></button>') + '<button type="button" onclick="fhEdit(\'' + escHtml(r.id) + '\')" title="Edit title / thumbnail"><i class="fas fa-pen"></i></button><button type="button" onclick="fhRemove(\'' + escHtml(r.id) + '\')" title="Remove from hub"><i class="fas fa-xmark"></i></button></div>'
-                    + '<a class="fh-body" href="' + href + '" target="_blank" rel="noopener noreferrer"><div class="fh-title">' + escHtml(r.label) + '</div><div class="fh-dom">' + escHtml(dom) + (r.autoFail && !r.thumbUrl && !r.thumb ? ' · no preview found' : '') + '</div></a></div>';
+                    + '<a class="fh-body" href="' + href + '" target="_blank" rel="noopener noreferrer"><div class="fh-title">' + escHtml(r.label) + '</div><div class="fh-dom">' + escHtml(dom) + (r.autoFail && !r.thumbUrl && !r.thumb ? ' · no preview found' + (r.autoWhy === 'blocked' ? ' (site blocked the helper)' : '') : '') + '</div></a></div>';
             }).join('') + '</div>';
             list.forEach(fhQueueAuto);
         }
@@ -5715,7 +5818,7 @@ export default {
         }
         function fhEdit(id) {
             const r = fhLoad().find(x => x.id === id); if (!r) return;
-            let draft = r.thumb || '', urlDraft = '';
+            let draft = r.thumb || '', urlDraft = ''; const origThumb = r.thumb || '';
             const bg = document.createElement('div'); bg.id = 'fh-modal'; bg.style.cssText = 'position:fixed;inset:0;z-index:1300;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px';
             bg.innerHTML = '<div style="width:100%;max-width:380px;border-radius:22px;padding:18px;background:linear-gradient(160deg,#1c0c18,#12060f);border:1px solid rgba(251,113,133,.35);box-shadow:0 20px 60px rgba(244,63,94,.25);color:#fff">'
                 + '<div style="font-weight:900;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px"><i class="fas fa-gem" style="color:#ff5fa2"></i> Edit link</div>'
@@ -5753,6 +5856,7 @@ export default {
                 const a = fhLoad(), x = a.find(y => y.id === id); if (!x) return close();
                 x.label = q('#fh-e-title').value.trim() || getLinkTitle(x.url);
                 if (draft) x.thumb = draft; else delete x.thumb;
+                if (!draft || draft !== origThumb) delete x.thumbAuto;
                 if (!draft && urlDraft) { x.thumbUrl = urlDraft; delete x.autoFail; delete x.autoTried; }
                 if (fhSave(a)) { close(); renderFantastic(); }
             };
