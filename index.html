@@ -105,7 +105,8 @@
             --shadow-lg: 0 15px 45px rgba(255, 0, 85, 0.2); 
         }
 
-        * { font-family: 'Outfit', sans-serif; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        :root { --ui-font: 'Outfit', sans-serif; }
+        * { font-family: var(--ui-font); font-optical-sizing: auto; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         
         body { 
             /* A faint static pink vignette baked into the base background so the
@@ -637,7 +638,7 @@
         }
         @keyframes shine { to { background-position: 200% center; } }
         /* ===== EMPIRE REBUILD · STEP 1: per-realm theme variables ===== */
-        body { --emp-accent: #ff1493; --emp-accent2: #7b2cbf; --emp-glow: rgba(255,20,147,0.55); --emp-font: 'Outfit', sans-serif; --emp-rgb: 255,20,147; --emp-rgb2: 123,44,191; --fr: 255,20,147; }
+        body { --emp-accent: #ff1493; --emp-accent2: #7b2cbf; --emp-glow: rgba(255,20,147,0.55); --emp-font: var(--ui-font); --emp-rgb: 255,20,147; --emp-rgb2: 123,44,191; --fr: 255,20,147; }
         #cinematic-title { font-family: var(--emp-font); }
         #cinematic-title:not(.legendary-text) { text-shadow: 0 0 34px var(--emp-glow), 0 5px 15px rgba(0,0,0,0.8); }
         #cinematic-icon:not(.text-yellow-400) { color: var(--emp-accent); }
@@ -669,16 +670,16 @@
         #empire-gates .eg-shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.93) 0%, rgba(0,0,0,0.5) 42%, transparent 72%); }
         #empire-gates .eg-info { position: absolute; left: 0; right: 0; bottom: 0; padding: 24px 22px 24px; text-align: center; z-index: 4; }
         #empire-gates .eg-name { font-family: var(--emp-font); font-weight: 800; font-size: clamp(1.15rem, 3.4vmin, 1.7rem); letter-spacing: 0.12em; text-transform: uppercase; color: #fff; text-shadow: 0 0 24px rgba(var(--emp-rgb), 0.7); line-height: 1.15; }
-        #empire-gates .eg-desc { margin-top: 8px; font-family: 'Outfit', sans-serif; font-weight: 300; font-size: 0.85rem; line-height: 1.5; color: rgba(255,255,255,0.82); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        #empire-gates .eg-meta { margin-top: 10px; font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 0.68rem; letter-spacing: 0.18em; color: rgb(var(--emp-rgb)); text-transform: uppercase; }
-        #empire-gates .eg-enter { display: none; margin: 14px auto 0; width: max-content; padding: 8px 24px; border-radius: 999px; border: 1px solid rgba(var(--fr), 0.85); color: #fff; font-family: 'Outfit', sans-serif; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.26em; background: rgba(var(--emp-rgb), 0.28); }
+        #empire-gates .eg-desc { margin-top: 8px; font-family: var(--ui-font); font-weight: 300; font-size: 0.85rem; line-height: 1.5; color: rgba(255,255,255,0.82); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        #empire-gates .eg-meta { margin-top: 10px; font-family: var(--ui-font); font-weight: 600; font-size: 0.68rem; letter-spacing: 0.18em; color: rgb(var(--emp-rgb)); text-transform: uppercase; }
+        #empire-gates .eg-enter { display: none; margin: 14px auto 0; width: max-content; padding: 8px 24px; border-radius: 999px; border: 1px solid rgba(var(--fr), 0.85); color: #fff; font-family: var(--ui-font); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.26em; background: rgba(var(--emp-rgb), 0.28); }
         #empire-gates .eg-card.focus .eg-enter { display: block; }
         #empire-gates .eg-card:not(.focus) .eg-desc, #empire-gates .eg-card:not(.focus) .eg-meta { display: none; }
         #empire-gates .eg-card.far .eg-info { opacity: 0; }
         #empire-gates .eg-edit { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.3); background: rgba(0,0,0,0.5); color: #fff; font-size: 12px; z-index: 9; cursor: pointer; display: none; align-items: center; justify-content: center; }
         #empire-gates .eg-card.focus .eg-edit { display: flex; }
         #empire-gates .eg-dim { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 7; transition: opacity 0.4s ease; }
-        #empire-gates .eg-ui { position: absolute; z-index: 20; font-family: 'Outfit', sans-serif; color: rgba(255,255,255,0.8); }
+        #empire-gates .eg-ui { position: absolute; z-index: 20; font-family: var(--ui-font); color: rgba(255,255,255,0.8); }
         #empire-gates .eg-close { top: 18px; right: 18px; width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.25); background: rgba(0,0,0,0.45); color: #fff; font-size: 16px; }
         #empire-gates .eg-count { bottom: 5vh; left: 0; right: 0; text-align: center; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.22em; pointer-events: none; }
         #empire-gates .eg-dots { margin-top: 10px; display: flex; gap: 7px; justify-content: center; }
@@ -723,7 +724,7 @@
         #empire-gates .eg-panel .eg-sync-status { font-size: 0.7rem; opacity: 0.8; line-height: 1.4; margin-top: 6px; }
         #empire-gates .eg-panel small { display: block; opacity: 0.6; font-size: 0.68rem; margin-top: 2px; letter-spacing: 0.02em; }
         /* ===== EMPIRE REBUILD · link pill + popover (cards stay clean, links open on demand) ===== */
-        .link-pill { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; padding: 4px 10px; border-radius: 999px; font-family: 'Outfit', sans-serif; font-size: 9px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #fff; background: rgba(var(--emp-rgb), 0.18); border: 1px solid rgba(var(--emp-rgb), 0.42); cursor: pointer; transition: background 0.15s, transform 0.1s; }
+        .link-pill { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; padding: 4px 10px; border-radius: 999px; font-family: var(--ui-font); font-size: 9px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #fff; background: rgba(var(--emp-rgb), 0.18); border: 1px solid rgba(var(--emp-rgb), 0.42); cursor: pointer; transition: background 0.15s, transform 0.1s; }
         .link-pill:hover { background: rgba(var(--emp-rgb), 0.34); }
         .link-pill:active { transform: scale(0.96); }
         .link-pill .fa-link { color: rgb(var(--emp-rgb)); font-size: 9px; }
@@ -733,12 +734,12 @@
         #link-pop { position: fixed; z-index: 1000; display: none; width: min(340px, calc(100vw - 24px)); max-height: min(60vh, 380px); overflow-y: auto; border-radius: 18px; padding: 10px; background: rgba(10,6,12,0.94); border: 1px solid rgba(var(--fr), 0.45); box-shadow: 0 24px 60px rgba(0,0,0,0.6), 0 0 40px rgba(var(--fr), 0.18); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); opacity: 0; transform: translateY(6px) scale(0.98); transition: opacity 0.16s ease, transform 0.16s ease; overscroll-behavior: contain; }
         #link-pop.open { opacity: 1; transform: none; }
         .low-power #link-pop, .no-blur #link-pop { background: rgba(10,6,12,0.985); -webkit-backdrop-filter: none; backdrop-filter: none; }
-        #link-pop .lp-head { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px 8px; font-family: 'Outfit', sans-serif; font-size: 10px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255,255,255,0.55); }
+        #link-pop .lp-head { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px 8px; font-family: var(--ui-font); font-size: 10px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255,255,255,0.55); }
         #link-pop .lp-head span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 80%; }
         #link-pop a.lp-row { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 12px; color: #fff; text-decoration: none; transition: background 0.12s; }
         #link-pop a.lp-row:hover, #link-pop a.lp-row:focus-visible { background: rgba(var(--emp-rgb), 0.18); outline: none; }
         #link-pop .lp-ico { width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: rgba(var(--emp-rgb), 0.22); color: rgb(var(--emp-rgb)); font-size: 12px; flex-shrink: 0; }
-        #link-pop .lp-txt { min-width: 0; flex: 1; font-family: 'Outfit', sans-serif; }
+        #link-pop .lp-txt { min-width: 0; flex: 1; font-family: var(--ui-font); }
         #link-pop .lp-label { font-weight: 700; font-size: 0.82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         #link-pop .lp-dom { font-size: 0.68rem; opacity: 0.55; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         #link-pop .lp-go { opacity: 0.45; font-size: 10px; }
@@ -763,7 +764,7 @@
         #link-pop .lp-copy { flex-shrink: 0; width: 36px; height: 36px; border-radius: 10px; color: #fff; opacity: 0.55; background: transparent; border: 0; font-size: 11px; cursor: pointer; }
         #link-pop .lp-copy:hover, #link-pop .lp-copy:focus-visible { opacity: 1; background: rgba(var(--emp-rgb), 0.18); outline: none; }
         #link-pop .lp-ico img { width: 18px; height: 18px; border-radius: 4px; object-fit: contain; }
-        #link-pop .lp-group { display: flex; align-items: center; gap: 6px; padding: 10px 10px 2px; font-family: 'Outfit', sans-serif; font-size: 9px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; opacity: .6; }
+        #link-pop .lp-group { display: flex; align-items: center; gap: 6px; padding: 10px 10px 2px; font-family: var(--ui-font); font-size: 9px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; opacity: .6; }
         #link-pop .lp-group img { width: 12px; height: 12px; border-radius: 3px; }
         #link-pop .lp-star { color: #fbbf24; font-size: 9px; margin-left: 6px; }
         .lb-emp { border-radius: 18px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); padding: 12px 14px; margin-bottom: 10px; }
@@ -821,13 +822,13 @@
         #empire-pact .pc-sign { margin: 26px auto 4px; position: relative; width: 134px; height: 134px; display: flex; align-items: center; justify-content: center; }
         #empire-pact .pc-seal { position: relative; width: 104px; height: 104px; border-radius: 50%; cursor: pointer; color: #fff; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.14), transparent 45%), rgba(var(--emp-rgb2), 0.35); border: 2px dashed rgba(var(--fr), 0.65); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; touch-action: none; user-select: none; -webkit-user-select: none; font-size: 1.5rem; }
         #empire-pact .pc-ring { position: absolute; inset: -2px; border-radius: 50%; pointer-events: none; background: conic-gradient(rgb(var(--fr)) calc(var(--p, 0) * 360deg), rgba(255,255,255,0.1) 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); }
-        #empire-pact .pc-hint { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 0.55rem; letter-spacing: 0.2em; }
+        #empire-pact .pc-hint { font-family: var(--ui-font); font-weight: 800; font-size: 0.55rem; letter-spacing: 0.2em; }
         #empire-pact .pc-wax { position: absolute; inset: 4px; display: none; align-items: center; justify-content: center; border-radius: 48% 52% 55% 45% / 50% 46% 54% 50%; background: radial-gradient(circle at 35% 28%, rgba(255,255,255,0.35), transparent 38%), radial-gradient(circle, rgb(var(--emp-rgb2)) 0%, rgba(0,0,0,0.6) 150%); box-shadow: 0 10px 24px rgba(0,0,0,0.6), inset 0 -6px 12px rgba(0,0,0,0.45), inset 0 4px 8px rgba(255,255,255,0.25); font-size: 2.1rem; color: rgba(0,0,0,0.38); text-shadow: 0 1px 0 rgba(255,255,255,0.3); }
         #empire-pact .pc-done { height: 18px; margin-top: 6px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.05rem; letter-spacing: 0.12em; color: rgb(var(--fr)); opacity: 0; }
-        #empire-pact .pc-cancel { margin-top: 12px; background: none; border: 0; color: rgba(243,231,207,0.55); font-family: 'Outfit', sans-serif; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; cursor: pointer; }
+        #empire-pact .pc-cancel { margin-top: 12px; background: none; border: 0; color: rgba(243,231,207,0.55); font-family: var(--ui-font); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; cursor: pointer; }
         #empire-gates .eg-book { top: 18px; left: 68px; width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.25); background: rgba(0,0,0,0.45); color: #fff; font-size: 16px; }
         #empire-gates .eg-book.new::after { content: ''; position: absolute; top: 4px; right: 4px; width: 9px; height: 9px; border-radius: 50%; background: #ffd700; box-shadow: 0 0 8px #ffd700; }
-        #empire-codex { position: fixed; inset: 0; z-index: 1086; display: none; opacity: 0; overflow-y: auto; background: radial-gradient(ellipse at 50% -10%, rgba(var(--emp-rgb), 0.22), transparent 55%), #050307; color: #fff; font-family: 'Outfit', sans-serif; transition: opacity 0.25s ease; }
+        #empire-codex { position: fixed; inset: 0; z-index: 1086; display: none; opacity: 0; overflow-y: auto; background: radial-gradient(ellipse at 50% -10%, rgba(var(--emp-rgb), 0.22), transparent 55%), #050307; color: #fff; font-family: var(--ui-font); transition: opacity 0.25s ease; }
         #empire-codex.open { opacity: 1; }
         #empire-codex .cx-wrap { width: min(1040px, calc(100vw - 28px)); margin: 0 auto; padding: 28px 0 60px; }
         #empire-codex .cx-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 4px; }
@@ -876,7 +877,7 @@
         #empire-portal .ep-icon { font-size: 2.2rem; color: var(--emp-accent); filter: drop-shadow(0 0 14px var(--emp-glow)); margin-bottom: 18px; }
         #empire-portal .ep-title { font-family: var(--emp-font); font-size: clamp(2.2rem, 7vw, 5.5rem); font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #fff; text-shadow: 0 0 40px var(--emp-glow); line-height: 1.1; }
         #empire-portal .ep-line { height: 2px; width: min(260px, 50vw); margin: 22px 0; background: linear-gradient(90deg, transparent, var(--emp-accent), transparent); }
-        #empire-portal .ep-desc { max-width: 34rem; font-family: 'Outfit', sans-serif; font-weight: 300; font-size: 1rem; letter-spacing: 0.04em; line-height: 1.7; color: rgba(255,255,255,0.82); }
+        #empire-portal .ep-desc { max-width: 34rem; font-family: var(--ui-font); font-weight: 300; font-size: 1rem; letter-spacing: 0.04em; line-height: 1.7; color: rgba(255,255,255,0.82); }
         /* ===== EMPIRE REBUILD · STEP 3: Empire Wheel ===== */
         #empire-wheel { position: fixed; inset: 0; z-index: 1080; display: none; opacity: 0; background: rgba(2,1,3,0.62); -webkit-backdrop-filter: blur(14px) saturate(120%); backdrop-filter: blur(14px) saturate(120%); touch-action: none; user-select: none; -webkit-user-select: none; transition: opacity 0.18s ease; }
         #empire-wheel.open { opacity: 1; }
@@ -904,12 +905,12 @@
         #empire-wheel .epw-hub { position: absolute; left: 50%; top: 50%; width: 34%; height: 34%; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(14,8,14,0.94), rgba(0,0,0,0.9)); border: 1px solid var(--emp-accent); box-shadow: 0 0 40px var(--emp-glow); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 6%; pointer-events: none; }
         #empire-wheel .epw-hub-icon { font-size: clamp(1.1rem, 3.6vmin, 2rem); color: var(--emp-accent); margin-bottom: 8px; }
         #empire-wheel .epw-hub-name { font-family: var(--emp-font); font-weight: 800; font-size: clamp(0.8rem, 2.6vmin, 1.45rem); letter-spacing: 0.1em; text-transform: uppercase; color: #fff; line-height: 1.15; max-width: 100%; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-        #empire-wheel .epw-hub-meta { margin-top: 6px; font-family: 'Outfit', sans-serif; font-size: clamp(0.55rem, 1.6vmin, 0.78rem); font-weight: 600; letter-spacing: 0.16em; color: var(--emp-accent); opacity: 0.9; }
+        #empire-wheel .epw-hub-meta { margin-top: 6px; font-family: var(--ui-font); font-size: clamp(0.55rem, 1.6vmin, 0.78rem); font-weight: 600; letter-spacing: 0.16em; color: var(--emp-accent); opacity: 0.9; }
         #empire-wheel .epw-pager { margin-top: 8px; display: none; align-items: center; gap: 10px; pointer-events: auto; }
         #empire-wheel .epw-pager button { width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.25); color: #fff; background: rgba(255,255,255,0.08); font-size: 12px; }
-        #empire-wheel .epw-pager span { font-size: 10px; letter-spacing: 0.12em; color: rgba(255,255,255,0.7); font-family: 'Outfit', sans-serif; }
-        #empire-wheel .epw-hint { position: absolute; left: 0; right: 0; bottom: 4vh; text-align: center; font-family: 'Outfit', sans-serif; font-size: 0.78rem; letter-spacing: 0.14em; color: rgba(255,255,255,0.6); pointer-events: none; }
-        #empire-portal .ep-count { margin-top: 18px; font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 0.8rem; letter-spacing: 0.18em; color: var(--emp-accent); opacity: 0.9; }
+        #empire-wheel .epw-pager span { font-size: 10px; letter-spacing: 0.12em; color: rgba(255,255,255,0.7); font-family: var(--ui-font); }
+        #empire-wheel .epw-hint { position: absolute; left: 0; right: 0; bottom: 4vh; text-align: center; font-family: var(--ui-font); font-size: 0.78rem; letter-spacing: 0.14em; color: rgba(255,255,255,0.6); pointer-events: none; }
+        #empire-portal .ep-count { margin-top: 18px; font-family: var(--ui-font); font-weight: 600; font-size: 0.8rem; letter-spacing: 0.18em; color: var(--emp-accent); opacity: 0.9; }
         /* ===== PERFORMANCE PATCH: lightweight grid cards (no backdrop-filter) ===== */
         .grid-card {
             background: rgba(255,255,255,0.055);
@@ -1023,7 +1024,7 @@
             border: 1px solid var(--glass-border);
             box-shadow: 0 4px 18px rgba(255,20,147,0.18), inset 0 1px 0 rgba(255,255,255,0.06);
             border-radius: 999px;
-            font-family: 'Outfit', sans-serif;
+            font-family: var(--ui-font);
             font-variant-numeric: tabular-nums;
             color: var(--text-color);
             letter-spacing: 0.5px;
@@ -1123,38 +1124,94 @@
         .low-power .news-ticker-viewport { -webkit-mask-image: none; mask-image: none; }
         .low-power .news-ticker-tag-label { animation: none; }
 
-        /* ===== FANTASTIC HUB (pink) ===== */
-        .fh-hero { position: relative; display: inline-block; padding: 26px 48px; border-radius: 999px; background: linear-gradient(135deg, rgba(255,255,255,0.07), rgba(244,63,94,0.12)); border: 1px solid rgba(251,113,133,0.35); box-shadow: 0 14px 50px rgba(244,63,94,0.28), inset 0 1px 0 rgba(255,255,255,0.12); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
-        .fh-title-text { background: linear-gradient(90deg, #ffc9e0, #ff5fa2 45%, #e11d74); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 18px rgba(255,70,150,0.5)); }
-        .fh-sub { color: #fbcfe8; }
-        .fh-input { transition: border-color .2s, box-shadow .2s; }
-        .fh-input:focus { border-color: rgba(244,114,182,0.7); box-shadow: 0 0 0 3px rgba(244,63,94,0.2); }
-        .fh-addbtn { background: linear-gradient(90deg, #f43f5e, #ec4899); box-shadow: 0 8px 24px rgba(244,63,94,0.4); }
-        .fh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
-        .fh-card { position: relative; border-radius: 20px; overflow: hidden; background: linear-gradient(165deg, rgba(255,255,255,0.07), rgba(244,63,94,0.08)); border: 1px solid rgba(251,113,133,0.22); box-shadow: 0 8px 26px rgba(0,0,0,0.35); transition: transform .25s, border-color .25s, box-shadow .25s; animation: fhIn .5s both; animation-delay: calc(var(--i, 0) * 45ms); }
-        .fh-card:hover { transform: translateY(-4px); border-color: rgba(244,114,182,0.75); box-shadow: 0 16px 40px rgba(244,63,94,0.35), 0 0 0 1px rgba(244,114,182,0.25); }
-        @keyframes fhIn { from { opacity: 0; transform: translateY(14px) scale(0.98); } }
-        .fh-thumb { display: block; aspect-ratio: 16/10; background: radial-gradient(circle at 50% 40%, rgba(244,63,94,0.2), rgba(0,0,0,0.5)); position: relative; overflow: hidden; }
-        .fh-thumb::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(22,6,16,0.85), rgba(22,6,16,0) 55%); pointer-events: none; }
-        .fh-thumb img.fh-real { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s; }
-        .fh-card:hover .fh-thumb img.fh-real { transform: scale(1.07); }
-        .fh-play { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(244,63,94,0.88); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 15px; padding-left: 3px; z-index: 2; box-shadow: 0 0 24px rgba(244,63,94,0.7); transition: transform .25s; pointer-events: none; }
-        .fh-card:hover .fh-play { transform: scale(1.12); }
-        .fh-logo { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
-        .fh-logo img { width: 44px; height: 44px; border-radius: 12px; box-shadow: 0 0 22px rgba(244,63,94,0.4); }
-        .fh-logo i { font-size: 28px; opacity: .6; color: #ff8fc0; }
-        .fh-body { display: block; padding: 11px 14px 14px; text-decoration: none; }
-        .fh-title { font-weight: 800; font-size: 12.5px; line-height: 1.3; color: #fff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        .fh-dom { font-size: 10px; margin-top: 5px; color: #f9a8d4; opacity: .8; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .fh-btns { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; z-index: 3; }
-        .fh-btns button { width: 30px; height: 30px; border-radius: 50%; background: rgba(20,4,14,0.6); color: #fff; border: 1px solid rgba(251,113,133,0.35); font-size: 11px; cursor: pointer; backdrop-filter: blur(6px); transition: background .2s, transform .2s; }
-        .fh-btns button:hover { background: #f43f5e; transform: scale(1.1); }
-        .fh-empty { text-align: center; padding: 64px 20px; color: #fff; font-size: 12px; line-height: 1.8; opacity: .9; }
-        .fh-empty > i { display: block; font-size: 36px; margin-bottom: 14px; color: #ff5fa2; filter: drop-shadow(0 0 14px rgba(255,80,160,0.7)); }
+        /* ===== FANTASTIC HUB (dark, rose, no icons) ===== */
+        #fantastic-page { position: relative; }
+        #fantastic-page::before { content: ''; position: absolute; inset: -40px -20px; z-index: -1; pointer-events: none; background: radial-gradient(60% 38% at 50% 0%, rgba(150,20,70,0.32), transparent 70%), radial-gradient(40% 30% at 8% 58%, rgba(90,10,45,0.24), transparent 70%), radial-gradient(40% 30% at 94% 86%, rgba(120,15,60,0.2), transparent 70%); }
+        .fh-top { text-align: center; padding: 10px 0 2px; }
+        .fh-eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.7em; padding-left: 0.7em; text-transform: uppercase; color: #f6c4d2; }
+        .fh-rule { display: flex; align-items: center; gap: 12px; max-width: 260px; margin: 12px auto 8px; }
+        .fh-rule::before, .fh-rule::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(244,114,150,0.55)); }
+        .fh-rule::after { background: linear-gradient(270deg, transparent, rgba(244,114,150,0.55)); }
+        .fh-rule i { width: 5px; height: 5px; border-radius: 50%; background: #f43f5e; box-shadow: 0 0 10px #f43f5e; animation: fhBreath 4.5s ease-in-out infinite; }
+        @keyframes fhBreath { 50% { box-shadow: 0 0 18px 2px #f43f5e; } }
+        .fh-count { font-size: 12px; font-weight: 300; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,225,233,0.65); }
+        .fh-bar { display: flex; gap: 8px; max-width: 620px; margin: 20px auto 12px; }
+        .fh-input { flex: 1; min-width: 0; padding: 13px 16px; border-radius: 14px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09); color: #fff; font-size: 13px; outline: none; transition: border-color .2s, box-shadow .2s, background .2s; }
+        .fh-input:focus { border-color: rgba(244,114,150,0.6); background: rgba(255,255,255,0.06); box-shadow: 0 0 0 3px rgba(244,63,94,0.12); }
+        .fh-input::placeholder { color: rgba(255,255,255,0.35); }
+        .fh-addbtn { padding: 0 22px; border-radius: 14px; background: linear-gradient(135deg, #be123c, #9f1239); border: 1px solid rgba(251,113,133,0.35); color: #ffe4ea; font-weight: 700; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; box-shadow: 0 8px 22px rgba(190,18,60,0.35); cursor: pointer; }
+        .fh-addbtn:active { transform: scale(0.97); }
+        .fh-tools { max-width: 620px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
+        .fh-tools .fh-search { flex: 1 1 100%; }
+        .fh-seg { display: inline-flex; padding: 3px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); }
+        .fh-seg button, .fh-ghost { padding: 7px 12px; border-radius: 9px; background: none; border: 0; color: rgba(255,255,255,0.55); font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: background .2s, color .2s; white-space: nowrap; }
+        .fh-seg button.on { background: rgba(190,18,60,0.55); color: #fff; box-shadow: 0 0 14px rgba(244,63,94,0.3); }
+        .fh-ghost { border: 1px solid rgba(244,114,150,0.35); color: #f6c4d2; border-radius: 12px; padding: 9px 14px; }
+        .fh-ghost:active { background: rgba(190,18,60,0.4); }
+        .fh-chips { display: flex; gap: 8px; overflow-x: auto; padding: 14px 2px 6px; margin: 0 -4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+        .fh-chips::-webkit-scrollbar { display: none; }
+        @media (min-width: 720px) { .fh-chips { flex-wrap: wrap; justify-content: center; overflow: visible; } }
+        .fh-chip { flex: none; padding: 7px 13px; border-radius: 999px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.8); font-size: 11.5px; font-weight: 500; cursor: pointer; transition: background .2s, border-color .2s, transform .15s; white-space: nowrap; }
+        .fh-chip b { margin-left: 6px; font-weight: 600; color: rgba(249,168,192,0.8); font-size: 10.5px; }
+        .fh-chip:active { transform: scale(0.95); }
+        .fh-chip.on { background: rgba(190,18,60,0.5); border-color: rgba(251,113,133,0.6); color: #fff; box-shadow: 0 0 16px rgba(244,63,94,0.25); }
+        .fh-result { text-align: center; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(249,168,192,0.65); margin: 6px 0 16px; min-height: 16px; }
+        .fh-result button { background: none; border: 0; color: #f9a8c0; text-decoration: underline; font: inherit; letter-spacing: inherit; margin-left: 10px; cursor: pointer; }
+        .fh-set { max-width: 620px; margin: 28px auto 0; font-size: 11px; color: #fff; }
+        .fh-set > summary { cursor: pointer; text-align: center; list-style: none; color: rgba(244,170,190,0.7); letter-spacing: 0.22em; text-transform: uppercase; font-size: 10px; padding: 6px; }
+        .fh-set > summary::-webkit-details-marker { display: none; }
+        .fh-set[open] > summary { color: #f9a8c0; }
+        .fh-set-body { margin-top: 10px; padding: 14px; border-radius: 16px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); display: flex; flex-direction: column; gap: 12px; }
+        .fh-grp { margin-bottom: 26px; }
+        .fh-gh { width: 100%; display: flex; align-items: center; gap: 12px; padding: 4px 2px 12px; background: none; border: 0; color: #fff; cursor: pointer; text-align: left; }
+        .fh-gh span { font-size: 15px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+        .fh-gh em { font-style: normal; font-size: 11px; color: rgba(249,168,192,0.75); letter-spacing: 0.1em; }
+        .fh-gh::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(244,114,150,0.4), transparent); }
+        .fh-gh u { text-decoration: none; font-size: 10px; letter-spacing: 0.16em; color: rgba(255,255,255,0.4); text-transform: uppercase; order: 5; }
+        .fh-grp.shut .fh-grid, .fh-grp.shut .fh-list { display: none; }
+        .fh-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .fh-grid.hero .fh-card:first-child { grid-column: span 2; }
+        @media (min-width: 640px) { .fh-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; } .fh-grid.hero .fh-card:first-child { grid-column: auto; } }
+        .fh-list { display: flex; flex-direction: column; gap: 8px; }
+        .fh-card { position: relative; border-radius: 18px; overflow: hidden; background: #0d0509; border: 1px solid rgba(255,255,255,0.07); box-shadow: 0 10px 30px rgba(0,0,0,0.5); transition: transform .3s cubic-bezier(.2,.8,.2,1), border-color .3s, box-shadow .3s; animation: fhIn .6s both; animation-delay: calc(var(--i, 0) * 45ms); }
+        .fh-card:hover { transform: translateY(-3px); border-color: rgba(244,114,150,0.5); box-shadow: 0 18px 44px rgba(190,18,60,0.28); }
+        .fh-card:active { transform: scale(0.985); }
+        .fh-card.pick { animation: fhPick 1.1s ease-in-out 3; border-color: #fb7185; }
+        @keyframes fhPick { 50% { box-shadow: 0 0 0 3px rgba(251,113,133,0.9), 0 0 40px rgba(244,63,94,0.8); transform: scale(1.03); } }
+        @keyframes fhIn { from { opacity: 0; transform: translateY(16px) scale(0.98); } }
+        .fh-thumb { text-decoration: none; display: block; aspect-ratio: 4/3; position: relative; overflow: hidden; background: radial-gradient(circle at 50% 40%, rgba(190,18,60,0.2), #0a0306); }
+        .fh-grid.hero .fh-card:first-child .fh-thumb { aspect-ratio: 16/9; }
+        @media (min-width: 640px) { .fh-grid.hero .fh-card:first-child .fh-thumb { aspect-ratio: 4/3; } }
+        .fh-thumb::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(8,2,6,0.94) 0%, rgba(8,2,6,0.55) 38%, rgba(8,2,6,0) 68%); pointer-events: none; }
+        .fh-thumb img.fh-real { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .8s cubic-bezier(.2,.8,.2,1); }
+        .fh-card:hover .fh-thumb img.fh-real { transform: scale(1.06); }
+        .fh-logo { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 6px; }
+        .fh-logo img { width: 34px; height: 34px; border-radius: 10px; opacity: .85; }
+        .fh-mono { text-decoration: none; font-size: 34px; font-weight: 300; letter-spacing: 0.04em; text-transform: uppercase; color: rgba(249,168,192,0.55); line-height: 1; }
+        .fh-body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: block; padding: 12px 12px 11px; text-decoration: none; }
+        .fh-title { font-weight: 600; font-size: 12.5px; line-height: 1.25; color: #fff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 2px 10px rgba(0,0,0,0.8); }
+        .fh-grid.hero .fh-card:first-child .fh-title { font-size: 18px; font-weight: 700; line-height: 1.15; }
+        @media (min-width: 640px) { .fh-grid.hero .fh-card:first-child .fh-title { font-size: 12.5px; font-weight: 600; line-height: 1.25; } }
+        .fh-dom { margin-top: 5px; font-size: 8.5px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(249,168,192,0.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .fh-btns { position: absolute; top: 8px; right: 8px; z-index: 5; display: flex; flex-direction: row-reverse; gap: 6px; align-items: center; }
+        .fh-btns button { height: 28px; padding: 0 11px; border-radius: 999px; background: rgba(10,3,8,0.6); border: 1px solid rgba(255,255,255,0.18); color: #fff; font-size: 9.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; display: none; align-items: center; justify-content: center; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); cursor: pointer; transition: background .2s; }
+        .fh-btns .fh-more, .fh-btns.open button { display: flex; }
+        .fh-btns .fh-more { letter-spacing: 0.2em; font-size: 12px; padding: 0 12px 3px; }
+        @media (hover: hover) { .fh-card:hover .fh-btns button { display: flex; } }
+        .fh-btns button:hover { background: rgba(190,18,60,0.85); }
+        .fh-row { display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 14px; box-shadow: none; }
+        .fh-row:hover { transform: none; }
+        .fh-row .fh-thumb { width: 104px; flex: none; aspect-ratio: 16/10; border-radius: 10px; }
+        .fh-row .fh-thumb::after { display: none; }
+        .fh-row .fh-body { position: static; flex: 1; min-width: 0; padding: 0; order: 2; }
+        .fh-row .fh-title { text-shadow: none; font-size: 13px; }
+        .fh-row .fh-btns { position: static; order: 3; }
+        .fh-row .fh-btns.open { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: #14060e; padding: 6px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12); }
+        .fh-empty { text-align: center; padding: 64px 20px; color: #fff; font-size: 12px; line-height: 1.9; opacity: .9; }
         .fh-retry { background: none; border: 0; color: #f9a8d4; font-size: 10px; text-decoration: underline; cursor: pointer; opacity: .8; }
         body.global-blur .fh-thumb img.fh-real { filter: blur(25px) brightness(.5) contrast(1.2); transform: scale(1.15); }
-        .low-power .fh-card { animation: none; } .low-power .fh-hero, .low-power .fh-btns button { backdrop-filter: none; -webkit-backdrop-filter: none; }
-        @media (prefers-reduced-motion: reduce) { .fh-card { animation: none; } }
+        .low-power .fh-card { animation: none; } .low-power .fh-rule i { animation: none; } .low-power .fh-btns button { backdrop-filter: none; -webkit-backdrop-filter: none; }
+        @media (prefers-reduced-motion: reduce) { .fh-card, .fh-rule i { animation: none; } }
         #link-pop .lp-fan.on { color: #ff5fa2; opacity: 1; filter: drop-shadow(0 0 6px rgba(255,80,160,0.7)); }
     </style>
 </head>
@@ -1389,7 +1446,7 @@
                 <i class="fas fa-bookmark w-5 text-amber-300"></i> Mood Boards
             </button>
             <button id="desk-nav-fantastic" onclick="nav('fantastic', this);" class="nav-item sys-nav flex items-center gap-4 px-6 py-3.5 rounded-2xl font-bold w-full text-left opacity-70 hover:opacity-100 text-sm hover:bg-white/5" title="Shortcut: Alt+8">
-                <i class="fas fa-gem w-5 text-pink-400"></i> Fantastic Hub
+                <i class="fas fa-key w-5 text-pink-400"></i> Fantastic Hub
             </button>
             <button id="desk-nav-stats" onclick="nav('stats', this);" class="nav-item sys-nav flex items-center gap-4 px-6 py-3.5 rounded-2xl font-bold w-full text-left opacity-70 hover:opacity-100 text-sm hover:bg-white/5" title="Shortcut: Alt+2">
                 <i class="fa-solid fa-square-poll-vertical w-5 text-purple-400"></i> Your Dirty Habits
@@ -1626,27 +1683,34 @@
                 <div id="boards-body"></div>
             </section>
 
-            <section id="fantastic-page" class="page max-w-6xl mx-auto w-full relative z-10 p-6 pb-28">
-                <div class="text-center mb-7">
-                    <div class="fh-hero">
-                        <h2 class="text-3xl sm:text-5xl font-black mb-2 tracking-tighter uppercase fh-title-text"><i class="fas fa-gem"></i> Fantastic Hub</h2>
-                        <p id="fantastic-subtitle" class="text-xs sm:text-sm font-bold uppercase tracking-[0.25em] fh-sub">Only the best links.</p>
-                    </div>
+            <section id="fantastic-page" class="page max-w-6xl mx-auto w-full relative z-10 p-5 pb-28">
+                <div class="fh-top">
+                    <div class="fh-eyebrow">Fantastic</div>
+                    <div class="fh-rule"><i></i></div>
+                    <div id="fantastic-subtitle" class="fh-count">Only the best links.</div>
                 </div>
-                <div class="flex flex-wrap items-center justify-center gap-2 mb-3">
-                    <input id="fh-add-input" type="text" placeholder="Paste a link (or many)..." onkeydown="if(event.key==='Enter')fhAddFromInput()" class="fh-input flex-grow max-w-md py-3 px-4 rounded-2xl outline-none font-semibold text-xs text-white bg-white/5 border border-rose-300/20">
-                    <button onclick="fhAddFromInput()" class="fh-addbtn px-5 py-3 rounded-2xl text-white font-black text-xs uppercase tracking-widest active:scale-95 transition"><i class="fas fa-plus"></i> Add</button>
+                <div class="fh-bar">
+                    <input id="fh-add-input" type="text" placeholder="Paste a link (or many)..." onkeydown="if(event.key==='Enter')fhAddFromInput()" class="fh-input">
+                    <button onclick="fhAddFromInput()" class="fh-addbtn">Add</button>
                 </div>
-                <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 mb-7">
-                    <label class="flex items-center justify-center gap-2 text-[10px] text-white opacity-80 cursor-pointer" title="YouTube thumbnails always load straight from YouTube. For other websites this sends the full link to microlink.io (and, if that fails, allorigins.win) to find the preview image.">
-                        <input id="fh-auto" type="checkbox" style="accent-color:#ec4899" onchange="fhToggleAuto(this.checked)"> Auto thumbnails for other sites (sends the link to microlink.io, then allorigins.win if needed; pictures are copied through images.weserv.nl)
-                    </label>
-                    <button type="button" class="fh-retry" onclick="fhRetryAuto()">Retry failed thumbnails</button>
+                <div class="fh-tools">
+                    <input id="fh-q" type="search" class="fh-input fh-search" placeholder="Search your links..." autocomplete="off" oninput="fhSearch(this.value)">
+                    <div class="fh-seg" id="fh-sort"><button data-v="new" onclick="fhSetUI({sort:'new'})">Newest</button><button data-v="old" onclick="fhSetUI({sort:'old'})">Oldest</button><button data-v="az" onclick="fhSetUI({sort:'az'})">A-Z</button><button data-v="site" onclick="fhSetUI({sort:'site'})">By site</button></div>
+                    <div class="fh-seg" id="fh-mode"><button data-v="grid" onclick="fhSetUI({mode:'grid'})">Grid</button><button data-v="list" onclick="fhSetUI({mode:'list'})">List</button></div>
+                    <button type="button" class="fh-ghost" onclick="fhSurprise()">Surprise me</button>
                 </div>
-                <div class="flex items-center justify-center gap-2 mb-7">
-                    <input id="fh-worker" type="url" placeholder="My thumbnail helper URL (optional) - https://....workers.dev" onchange="fhSetWorker(this.value)" class="fh-input w-full max-w-md py-2 px-3 rounded-xl outline-none font-semibold text-[11px] text-white bg-white/5 border border-rose-300/20" title="Your own free Cloudflare Worker that reads the preview picture of video pages. Only your helper sees the links; nothing goes to third parties.">
-                </div>
-                <details class="max-w-md mx-auto mb-7 text-[11px] text-white" style="opacity:.92">
+                <div id="fh-chips" class="fh-chips"></div>
+                <div id="fh-result" class="fh-result"></div>
+                <div id="fantastic-body"></div>
+                <details class="fh-set">
+                    <summary>Thumbnail settings</summary>
+                    <div class="fh-set-body">
+                        <label class="flex items-start gap-2 text-[10px] text-white opacity-85 cursor-pointer" title="YouTube thumbnails always load straight from YouTube. For other websites this sends the full link to microlink.io (and, if that fails, allorigins.win) to find the preview image.">
+                            <input id="fh-auto" type="checkbox" style="accent-color:#ec4899;margin-top:2px" onchange="fhToggleAuto(this.checked)"> <span>Auto thumbnails for other sites (sends the link to microlink.io, then allorigins.win if needed; pictures are copied through images.weserv.nl)</span>
+                        </label>
+                        <input id="fh-worker" type="url" placeholder="My thumbnail helper URL (optional) - https://....workers.dev" onchange="fhSetWorker(this.value)" class="fh-input" style="flex:none;font-size:11px;padding:10px 12px" title="Your own free Cloudflare Worker that reads the preview picture of video pages. Only your helper sees the links; nothing goes to third parties.">
+                        <div class="text-center"><button type="button" class="fh-retry" onclick="fhRetryAuto()">Retry failed thumbnails</button></div>
+                        <details class="max-w-md mx-auto mb-7 text-[11px] text-white" style="opacity:.92">
                     <summary class="cursor-pointer text-center fh-retry" style="list-style:none">How to set up the helper (one time, free)</summary>
                     <ol class="list-decimal pl-5 mt-3 space-y-1.5 leading-relaxed">
                         <li>Make a free account at dash.cloudflare.com.</li>
@@ -1655,9 +1719,10 @@
                         <li>Copy the https://....workers.dev link it gives you and paste it in the box above.</li>
                     </ol>
                     <textarea id="fh-worker-code" readonly rows="7" onclick="this.select()" class="w-full mt-3 p-3 rounded-xl bg-black/40 border border-rose-300/20 text-[10px] font-mono text-pink-100 outline-none"></textarea>
-                    <div class="text-center"><button type="button" onclick="fhCopyWorker()" class="fh-addbtn mt-2 px-5 py-2 rounded-xl text-white font-black text-[10px] uppercase tracking-widest active:scale-95 transition"><i class="fas fa-copy"></i> Copy code</button></div>
+                    <div class="text-center"><button type="button" onclick="fhCopyWorker()" class="fh-addbtn mt-2 px-5 py-2 rounded-xl text-white font-black text-[10px] uppercase tracking-widest active:scale-95 transition">Copy code</button></div>
                 </details>
-                <div id="fantastic-body"></div>
+                    </div>
+                </details>
             </section>
 
             <!-- STATS PAGE -->
@@ -5700,7 +5765,7 @@ export default {
             } catch (e) { return ''; }
         }
         function fhThumbSrc(r) { if (r.thumb) return r.thumb; if (r.thumbUrl) return r.thumbUrl; const y = fhYtId(r.url); return y ? 'https://i.ytimg.com/vi/' + y + '/hqdefault.jpg' : ''; }
-        function fhLogoHTML(url) { return '<div class="fh-logo">' + linkFavHTML(url) + '</div>'; }
+        function fhLogoHTML(url) { let h = ''; try { h = new URL(safeLinkHref(url)).hostname.replace(/^www\./, ''); } catch (e) {} return '<div class="fh-logo"><div class="fh-mono">' + escHtml((h.charAt(0) || '·')) + '</div></div>'; }
         function fhThumbHTML(r) {
             const src = fhThumbSrc(r); if (!src) return fhLogoHTML(r.url);
             return '<img class="fh-real" src="' + escHtml(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="fhImgFail(this)">';
@@ -5782,6 +5847,8 @@ export default {
                 if (g.img) { fhPaintThumb(id); await fhKeepCopy(id); }
             }).catch(() => {}).finally(() => { _fhRunning = false; setTimeout(fhRunQueue, fhWorker() ? 400 : 1200); });
         }
+        function fhMenu(e, btn) { e.preventDefault(); e.stopPropagation(); const w = btn.parentElement, was = w.classList.contains('open'); document.querySelectorAll('.fh-btns.open').forEach(x => x.classList.remove('open')); if (!was) w.classList.add('open'); }
+        document.addEventListener('click', e => { if (!(e.target.closest && e.target.closest('.fh-btns'))) document.querySelectorAll('.fh-btns.open').forEach(x => x.classList.remove('open')); });
         function fhRefetch(id) {
             if (!fhAutoOn() && !fhWorker()) return showToast('Switch on auto thumbnails first', true);
             const a = fhLoad(), x = a.find(y => y.id === id); if (!x) return; delete x.thumbUrl; delete x.autoTried; delete x.autoFail; delete x.copyTried; if (x.thumbAuto) { delete x.thumb; delete x.thumbAuto; } fhSave(a);
@@ -5791,20 +5858,58 @@ export default {
             const a = fhLoad(); a.forEach(x => { if (x.autoFail || (x.autoTried && !x.thumbUrl && !x.thumb)) { delete x.autoTried; delete x.autoFail; } delete x.copyTried; }); fhSave(a);
             try { localStorage.removeItem(FH_PAUSE_KEY); } catch (e) {} _fhFailed.clear(); _fhFails = 0; showToast(fhAutoOn() ? 'Retrying thumbnails...' : 'Switch on auto thumbnails first'); renderFantastic();
         }
+        const FH_UI_KEY = 'v_max_fh_ui', FH_SHUT = new Set(); let _fhQT = 0;
+        let FH_UI = { site: '', sort: 'new', mode: 'grid', q: '' };
+        try { const u = JSON.parse(localStorage.getItem(FH_UI_KEY)); if (u) { if (u.sort) FH_UI.sort = u.sort; if (u.mode) FH_UI.mode = u.mode; if (typeof u.site === 'string') FH_UI.site = u.site; } } catch (e) {}
+        function fhSetUI(p) { Object.assign(FH_UI, p); try { localStorage.setItem(FH_UI_KEY, JSON.stringify({ site: FH_UI.site, sort: FH_UI.sort, mode: FH_UI.mode })); } catch (e) {} renderFantastic(); }
+        function fhSearch(v) { clearTimeout(_fhQT); _fhQT = setTimeout(() => { FH_UI.q = String(v || '').trim().toLowerCase(); renderFantastic(); }, 140); }
+        function fhHost(u) { try { return new URL(safeLinkHref(u)).hostname.replace(/^www\./, ''); } catch (e) { return String(u || ''); } }
+        function fhSite(u) { const parts = fhHost(u).split('.'); const n = parts.length > 1 ? parts[parts.length - 2] : parts[0]; if (/^xhamster/.test(n) || n === 'xhopen') return 'xhamster'; if (n === 'youtu') return 'youtube'; return n; }
+        function fhCollapse(site) { if (FH_SHUT.has(site)) FH_SHUT.delete(site); else FH_SHUT.add(site); renderFantastic(); }
+        function fhClearUI() { const q = _ge('fh-q'); if (q) q.value = ''; FH_UI.q = ''; fhSetUI({ site: '' }); }
+        function fhSurprise() {
+            const cards = [...document.querySelectorAll('#fantastic-body .fh-card')]; if (!cards.length) return showToast('Nothing to pick from yet', true);
+            document.querySelectorAll('.fh-card.pick').forEach(c => c.classList.remove('pick'));
+            const c = cards[Math.floor(Math.random() * cards.length)]; const g = c.closest('.fh-grp'); if (g && g.classList.contains('shut')) { g.classList.remove('shut'); FH_SHUT.delete(g.dataset.site); }
+            c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.classList.add('pick'); setTimeout(() => c.classList.remove('pick'), 3600);
+        }
+        function fhCardHTML(r, n, list) {
+            const href = escHtml(safeLinkHref(r.url)), dom = fhHost(r.url), id = escHtml(r.id);
+            const miss = r.autoFail && !r.thumbUrl && !r.thumb ? ' · no preview' + (r.autoWhy === 'blocked' ? ' (site blocked the helper)' : '') : '';
+            return '<div class="fh-card' + (list ? ' fh-row' : '') + '" data-fh="' + id + '" style="--i:' + Math.min(n, 12) + '">'
+                + '<a class="fh-thumb" data-u="' + escHtml(r.url) + '" href="' + href + '" target="_blank" rel="noopener noreferrer">' + fhThumbHTML(r) + '</a>'
+                + '<div class="fh-btns"><button type="button" class="fh-more" onclick="fhMenu(event,this)" aria-label="More">&middot;&middot;&middot;</button>' + (fhYtId(r.url) ? '' : '<button type="button" onclick="fhRefetch(\'' + id + '\')">Refresh</button>') + '<button type="button" onclick="fhEdit(\'' + id + '\')">Edit</button><button type="button" onclick="fhRemove(\'' + id + '\')">Remove</button></div>'
+                + '<a class="fh-body" href="' + href + '" target="_blank" rel="noopener noreferrer"><div class="fh-title">' + escHtml(r.label) + '</div><div class="fh-dom">' + escHtml(dom) + escHtml(miss) + '</div></a></div>';
+        }
         function renderFantastic() {
             const body = _ge('fantastic-body'); if (!body) return;
             const sub = _ge('fantastic-subtitle'), auto = _ge('fh-auto'); if (auto) auto.checked = fhAutoOn(); const wi = _ge('fh-worker'); if (wi && document.activeElement !== wi) wi.value = fhWorker(); fhFillWorker();
-            if (activeSecurityMode === 'fake') { body.innerHTML = '<div class="text-center opacity-60 text-sm text-white py-16">Nothing here.</div>'; if (sub) sub.innerText = 'Empty'; return; }
-            const list = fhLoad().sort((a, b) => (b.added || 0) - (a.added || 0)); list.forEach(fhQueueCopy);
-            if (sub) sub.innerText = list.length ? list.length + (list.length === 1 ? ' fantastic link' : ' fantastic links') : 'Only the best links.';
-            if (!list.length) { body.innerHTML = '<div class="fh-empty"><i class="fas fa-gem"></i>Nothing naughty saved yet...<br>Open any card\'s <b>Links</b> and tap the <i class="fas fa-gem" style="color:#ff5fa2"></i> beside a link,<br>or paste one above.</div>'; return; }
-            body.innerHTML = '<div class="fh-grid">' + list.map((r, n) => {
-                const href = escHtml(safeLinkHref(r.url)); let dom = ''; try { dom = new URL(safeLinkHref(r.url)).hostname.replace(/^www\./, ''); } catch (e) { dom = r.url; }
-                return '<div class="fh-card" data-fh="' + escHtml(r.id) + '" style="--i:' + Math.min(n, 12) + '">'
-                    + '<a class="fh-thumb" data-u="' + escHtml(r.url) + '" href="' + href + '" target="_blank" rel="noopener noreferrer">' + fhThumbHTML(r) + (fhYtId(r.url) ? '<span class="fh-play"><i class="fas fa-play"></i></span>' : '') + '</a>'
-                    + '<div class="fh-btns">' + (fhYtId(r.url) ? '' : '<button type="button" onclick="fhRefetch(\'' + escHtml(r.id) + '\')" title="Grab thumbnail again"><i class="fas fa-rotate"></i></button>') + '<button type="button" onclick="fhEdit(\'' + escHtml(r.id) + '\')" title="Edit title / thumbnail"><i class="fas fa-pen"></i></button><button type="button" onclick="fhRemove(\'' + escHtml(r.id) + '\')" title="Remove from hub"><i class="fas fa-xmark"></i></button></div>'
-                    + '<a class="fh-body" href="' + href + '" target="_blank" rel="noopener noreferrer"><div class="fh-title">' + escHtml(r.label) + '</div><div class="fh-dom">' + escHtml(dom) + (r.autoFail && !r.thumbUrl && !r.thumb ? ' · no preview found' + (r.autoWhy === 'blocked' ? ' (site blocked the helper)' : '') : '') + '</div></a></div>';
-            }).join('') + '</div>';
+            const chips = _ge('fh-chips'), res = _ge('fh-result');
+            ['fh-sort', 'fh-mode'].forEach(id => { const el = _ge(id); if (el) el.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === (id === 'fh-sort' ? FH_UI.sort : FH_UI.mode))); });
+            if (activeSecurityMode === 'fake') { body.innerHTML = '<div class="fh-empty">Nothing here.</div>'; if (chips) chips.innerHTML = ''; if (res) res.textContent = ''; if (sub) sub.innerText = 'Empty'; return; }
+            const all = fhLoad(); all.forEach(fhQueueCopy);
+            if (sub) sub.innerText = all.length ? all.length + (all.length === 1 ? ' link kept' : ' links kept') : 'Only the best links.';
+            if (!all.length) { body.innerHTML = '<div class="fh-empty">Nothing naughty saved yet...<br>Open any card\'s <b>Links</b> and tap the star beside a link,<br>or paste one above.</div>'; if (chips) chips.innerHTML = ''; if (res) res.textContent = ''; return; }
+            const q = FH_UI.q, hit = r => !q || (String(r.label || '') + ' ' + fhHost(r.url)).toLowerCase().includes(q);
+            const bySite = {}; all.filter(hit).forEach(r => { const k = fhSite(r.url); bySite[k] = (bySite[k] || 0) + 1; });
+            if (FH_UI.site && !bySite[FH_UI.site]) FH_UI.site = '';
+            const names = Object.keys(bySite).sort((a, b) => bySite[b] - bySite[a] || a.localeCompare(b)), tot = Object.values(bySite).reduce((a, b) => a + b, 0);
+            if (chips) chips.innerHTML = '<button type="button" class="fh-chip' + (FH_UI.site ? '' : ' on') + '" onclick="fhSetUI({site:\'\'})">All<b>' + tot + '</b></button>' + names.map(k => '<button type="button" class="fh-chip' + (FH_UI.site === k ? ' on' : '') + '" onclick="fhSetUI({site:\'' + escHtml(k) + '\'})">' + escHtml(k) + '<b>' + bySite[k] + '</b></button>').join('');
+            let list = all.filter(r => hit(r) && (!FH_UI.site || fhSite(r.url) === FH_UI.site));
+            const byNew = (a, b) => (b.added || 0) - (a.added || 0);
+            list.sort(FH_UI.sort === 'old' ? ((a, b) => byNew(b, a)) : FH_UI.sort === 'az' ? ((a, b) => String(a.label || '').localeCompare(String(b.label || ''))) : byNew);
+            if (res) res.innerHTML = (FH_UI.site || q) ? 'Showing ' + list.length + ' of ' + all.length + '<button type="button" onclick="fhClearUI()">Clear</button>' : '';
+            if (!list.length) { body.innerHTML = '<div class="fh-empty">No link matches that.</div>'; return; }
+            const isList = FH_UI.mode === 'list', wrap = (inner, hero) => isList ? '<div class="fh-list">' + inner + '</div>' : '<div class="fh-grid' + (hero ? ' hero' : '') + '">' + inner + '</div>';
+            if (FH_UI.sort === 'site' && !FH_UI.site) {
+                const groups = {}; list.forEach(r => { (groups[fhSite(r.url)] = groups[fhSite(r.url)] || []).push(r); });
+                body.innerHTML = Object.keys(groups).sort((a, b) => groups[b].length - groups[a].length || a.localeCompare(b)).map(k => {
+                    const shut = FH_SHUT.has(k);
+                    return '<section class="fh-grp' + (shut ? ' shut' : '') + '" data-site="' + escHtml(k) + '"><button type="button" class="fh-gh" onclick="fhCollapse(\'' + escHtml(k) + '\')"><span>' + escHtml(k) + '</span><em>' + groups[k].length + '</em><u>' + (shut ? 'Show' : 'Hide') + '</u></button>' + wrap(groups[k].map((r, n) => fhCardHTML(r, n, isList)).join(''), false) + '</section>';
+                }).join('');
+            } else {
+                body.innerHTML = wrap(list.map((r, n) => fhCardHTML(r, n, isList)).join(''), FH_UI.sort === 'new' && !FH_UI.site && !q);
+            }
             list.forEach(fhQueueAuto);
         }
         // your own thumbnail: shrunk to 480px wide (thumbnails only, vault pictures are untouched)
@@ -5821,10 +5926,10 @@ export default {
             let draft = r.thumb || '', urlDraft = ''; const origThumb = r.thumb || '';
             const bg = document.createElement('div'); bg.id = 'fh-modal'; bg.style.cssText = 'position:fixed;inset:0;z-index:1300;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px';
             bg.innerHTML = '<div style="width:100%;max-width:380px;border-radius:22px;padding:18px;background:linear-gradient(160deg,#1c0c18,#12060f);border:1px solid rgba(251,113,133,.35);box-shadow:0 20px 60px rgba(244,63,94,.25);color:#fff">'
-                + '<div style="font-weight:900;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px"><i class="fas fa-gem" style="color:#ff5fa2"></i> Edit link</div>'
+                + '<div style="font-weight:900;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px">Edit link</div>'
                 + '<input id="fh-e-title" type="text" maxlength="200" style="width:100%;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#fff;font-size:13px;font-weight:700;outline:none;margin-bottom:12px">'
                 + '<div id="fh-e-prev" class="fh-thumb" style="border-radius:14px;margin-bottom:10px"></div>'
-                + '<div style="display:flex;gap:8px;margin-bottom:14px"><button id="fh-e-pick" type="button" style="flex:1;padding:9px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;font-size:11px;font-weight:800"><i class="fas fa-image"></i> Choose thumbnail</button><button id="fh-e-clear" type="button" style="padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;font-size:11px;font-weight:800">Remove</button></div>'
+                + '<div style="display:flex;gap:8px;margin-bottom:14px"><button id="fh-e-pick" type="button" style="flex:1;padding:9px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;font-size:11px;font-weight:800">Choose thumbnail</button><button id="fh-e-clear" type="button" style="padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;font-size:11px;font-weight:800">Remove</button></div>'
                 + '<div style="display:flex;gap:8px;margin-bottom:14px"><input id="fh-e-url" type="text" placeholder="...or paste an image link (or press Ctrl+V to paste a copied picture)" style="flex:1;min-width:0;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#fff;font-size:11px;outline:none"><button id="fh-e-useurl" type="button" style="padding:9px 14px;border-radius:12px;background:rgba(244,63,94,.25);border:1px solid rgba(251,113,133,.5);color:#fff;font-size:11px;font-weight:800">Use</button></div>'
                 + '<input id="fh-e-file" type="file" accept="image/*" style="display:none">'
                 + '<div style="display:flex;gap:8px"><button id="fh-e-cancel" type="button" style="flex:1;padding:10px;border-radius:12px;background:transparent;border:1px solid rgba(255,255,255,.2);color:#fff;font-size:12px;font-weight:800">Cancel</button><button id="fh-e-save" type="button" style="flex:1;padding:10px;border-radius:12px;background:linear-gradient(90deg,#f43f5e,#ec4899);border:0;color:#fff;font-size:12px;font-weight:900;box-shadow:0 6px 18px rgba(244,63,94,.4)">Save</button></div></div>';
