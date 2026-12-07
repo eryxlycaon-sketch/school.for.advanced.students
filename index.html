@@ -1213,6 +1213,12 @@
         .low-power .fh-card { animation: none; } .low-power .fh-rule i { animation: none; } .low-power .fh-btns button { backdrop-filter: none; -webkit-backdrop-filter: none; }
         @media (prefers-reduced-motion: reduce) { .fh-card, .fh-rule i { animation: none; } }
         #link-pop .lp-fan.on { color: #ff5fa2; opacity: 1; filter: drop-shadow(0 0 6px rgba(255,80,160,0.7)); }
+        #link-pop .lp-th { display: none; width: 46px; height: 30px; border-radius: 7px; flex: none; background: #0d0509 center / cover no-repeat; border: 1px solid rgba(255,255,255,0.14); }
+        #link-pop .lp-th.has { display: block; }
+        #link-pop .lp-th.load { display: block; background: linear-gradient(110deg, #14070e 30%, #2a1220 50%, #14070e 70%); background-size: 200% 100%; animation: ltShim 1.2s linear infinite; }
+        @keyframes ltShim { to { background-position: -200% 0; } }
+        body.global-blur #link-pop .lp-th.has { filter: blur(6px) brightness(0.7); }
+        @media (hover: hover) { #link-pop .lp-th.has { transition: transform .2s; } #link-pop a.lp-row:hover .lp-th.has { transform: scale(1.1); } }
     </style>
 </head>
 <body class="antialiased flex h-screen overflow-hidden global-blur">
@@ -5597,7 +5603,7 @@ function getLinkTitle(url) {
         }
         async function fhInit() {
             let list = null;
-            try { _fhDB = await new Promise(res => { const rq = indexedDB.open('fh_hub', 1); rq.onupgradeneeded = () => rq.result.createObjectStore('data'); rq.onsuccess = () => res(rq.result); rq.onerror = () => res(null); }); } catch (e) { _fhDB = null; }
+            try { _fhDB = await new Promise(res => { const rq = indexedDB.open('fh_hub', 2); rq.onupgradeneeded = () => { const db = rq.result; if (!db.objectStoreNames.contains('data')) db.createObjectStore('data'); if (!db.objectStoreNames.contains('lt')) db.createObjectStore('lt'); }; rq.onsuccess = () => res(rq.result); rq.onerror = () => res(null); }); } catch (e) { _fhDB = null; }
             if (_fhDB) { try { list = await new Promise(res => { const g = _fhDB.transaction('data').objectStore('data').get('list'); g.onsuccess = () => res(g.result || null); g.onerror = () => res(null); }); } catch (e) {} }
             let ls = null; try { ls = JSON.parse(localStorage.getItem(FH_KEY)); } catch (e) {}
             if (!Array.isArray(list)) list = Array.isArray(ls) ? ls : [];
@@ -5786,7 +5792,7 @@ export default {
         function fhQueueAuto(r) {
             if ((!fhAutoOn() && !fhWorker()) || r.thumb || r.thumbUrl || fhYtId(r.url) || _fhFailed.has(r.id) || _fhQueue.includes(r.id)) return;
             if (r.autoTried && Date.now() - r.autoTried < FH_RETRY_MS) return; // tried lately (hit or miss): do not hammer the service on every page load
-            if (Date.now() < fhPausedUntil()) return;                           // the service asked us to slow down
+            if (Date.now() < fhPausedUntil() && !fhWorker()) return;               // the free services asked us to slow down
             _fhQueue.push(r.id); fhRunQueue();
         }
         function fhFetch(url, ms) {
@@ -5808,7 +5814,7 @@ export default {
         async function fhGrab(r) {
             const page = safeLinkHref(r.url); let limited = false, title = '', why = '', w = fhWorker();
             if (w) { try { const res = await fhFetch(w + (w.includes('?') ? '&' : '?') + 'url=' + encodeURIComponent(page), 45000); if (res.ok) { const j = await res.json(); why = (j && j.why) || ''; if (j && j.title) title = fhCleanTitle(j.title); if (j && j.image && /^https:\/\//i.test(j.image)) return { img: j.image, title: title }; } } catch (e) {} }
-            if (!fhAutoOn()) return { img: '', title: title, limited: false, why: why };
+            if (!fhAutoOn() || Date.now() < fhPausedUntil()) return { img: '', title: title, limited: false, why: why };
             try { const res = await fhFetch('https://api.microlink.io/?url=' + encodeURIComponent(page), 9000); if (res.status === 429) limited = true; else if (res.ok) { const j = await res.json(), img = j && j.data && j.data.image && j.data.image.url; if (!title && j && j.data && j.data.title) title = fhCleanTitle(j.data.title); if (img && /^https:\/\//i.test(img)) return { img: img, title: title }; } } catch (e) {}
             try { const res = await fhFetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(page), 9000); if (res.ok) { const html = await res.text(), img = fhMetaImage(html, page); if (!title) title = fhMetaTitle(html); if (img) return { img: img, title: title }; } } catch (e) {}
             return { img: '', title: title, limited: limited, why: why };
@@ -5832,7 +5838,7 @@ export default {
         function fhRunCopyQ() { if (_fhCopying || !_fhCopyQ.length) return; _fhCopying = true; fhKeepCopy(_fhCopyQ.shift()).catch(() => {}).finally(() => { _fhCopying = false; setTimeout(fhRunCopyQ, 700); }); }
         function fhRunQueue() {
             if (_fhRunning || !_fhQueue.length) return;
-            if (Date.now() < fhPausedUntil()) { _fhQueue.length = 0; return; }
+            if (Date.now() < fhPausedUntil() && !fhWorker()) { _fhQueue.length = 0; return; }
             _fhRunning = true; const id = _fhQueue.shift(), r = fhLoad().find(x => x.id === id);
             if (!r) { _fhRunning = false; return fhRunQueue(); }
             fhGrab(r).then(async g => {
@@ -5856,7 +5862,7 @@ export default {
         }
         function fhRetryAuto() {
             const a = fhLoad(); a.forEach(x => { if (x.autoFail || (x.autoTried && !x.thumbUrl && !x.thumb)) { delete x.autoTried; delete x.autoFail; } delete x.copyTried; }); fhSave(a);
-            try { localStorage.removeItem(FH_PAUSE_KEY); } catch (e) {} _fhFailed.clear(); _fhFails = 0; showToast(fhAutoOn() ? 'Retrying thumbnails...' : 'Switch on auto thumbnails first'); renderFantastic();
+            try { localStorage.removeItem(FH_PAUSE_KEY); } catch (e) {} ltClearFails(); _fhFailed.clear(); _fhFails = 0; showToast(fhAutoOn() ? 'Retrying thumbnails...' : 'Switch on auto thumbnails first'); renderFantastic();
         }
         const FH_UI_KEY = 'v_max_fh_ui', FH_SHUT = new Set(); let _fhQT = 0;
         let FH_UI = { site: '', sort: 'new', mode: 'grid', q: '' };
@@ -6028,6 +6034,7 @@ export default {
                     const a = document.createElement('a'); a.className = 'lp-row'; a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer';
                     a.innerHTML = '<span class="lp-ico">' + (l.bio ? '<i class="fas fa-circle-user"></i>' : linkFavHTML(l.url)) + '</span><span class="lp-txt"><div class="lp-label"></div><div class="lp-dom"></div></span><i class="fas fa-arrow-up-right-from-square lp-go"></i>';
                     a.querySelector('.lp-label').textContent = l.label; a.querySelector('.lp-dom').textContent = dom;
+                    if (activeSecurityMode !== 'fake') { const th = document.createElement('span'); th.className = 'lp-th'; a.insertBefore(th, a.querySelector('.lp-txt')); ltAttach(th, l.url); }
                     if (o.idx === 0 && links.length > 1) { const st = document.createElement('i'); st.className = 'fas fa-star lp-star'; st.title = 'Primary link'; a.querySelector('.lp-label').appendChild(st); }
                     const cp = document.createElement('button'); cp.type = 'button'; cp.className = 'lp-copy'; cp.title = 'Copy link'; cp.setAttribute('aria-label', 'Copy link'); cp.innerHTML = '<i class="fas fa-copy"></i>';
                     cp.addEventListener('click', ev => { ev.preventDefault(); ev.stopPropagation(); copyLinkText(href, 'Link copied'); });
@@ -6932,6 +6939,47 @@ export default {
         }
         function handleFileSelect(e) { if(e.target.files.length) { const files = acceptUploadFiles(e.target.files); if(files.length === 0) { e.target.value = ''; return; } currentBlobs = files; draftPreviewIndex = 0; currentImgPosition = {x:50,y:50}; currentImgScale = 1; renderPreview(); } e.target.value = ''; }
         function appendFiles(e) { if(e.target.files.length) { const newFiles = acceptUploadFiles(e.target.files); if(newFiles.length === 0) { e.target.value = ''; return; } currentBlobs = currentBlobs.concat(newFiles); showToast(`Added ${newFiles.length} more file(s)!`); renderPreview(); } e.target.value = ''; }
+
+        // ===== TINY LINK THUMBNAILS (any link in a model's list - no need to be in the Hub) =====
+        const _ltMem = new Map(), _ltQ = []; let _ltActive = 0;
+        function ltIdb(mode, key, val) { return new Promise(res => { if (!_fhDB) return res(null); try { const tx = _fhDB.transaction('lt', mode === 'put' ? 'readwrite' : 'readonly'), st = tx.objectStore('lt'); if (mode === 'put') { st.put(val, key); tx.oncomplete = () => res(true); tx.onerror = tx.onabort = () => res(false); } else { const g = st.get(key); g.onsuccess = () => res(g.result || null); g.onerror = () => res(null); } } catch (e) { res(null); } }); }
+        function ltKnown(url) { // free sources first: the Hub's own picture, a YouTube still
+            const k = fhNorm(url), h = fhLoad().find(x => fhNorm(x.url) === k); if (h && (h.thumb || h.thumbUrl)) return h.thumb || h.thumbUrl;
+            const y = fhYtId(url); return y ? 'https://i.ytimg.com/vi/' + y + '/mqdefault.jpg' : '';
+        }
+        async function ltFind(url) {
+            const known = ltKnown(url); if (known) return known; const k = fhNorm(url);
+            if (!_ltMem.has(k)) { const rec = await ltIdb('get', k); if (rec) _ltMem.set(k, rec); }
+            const r = _ltMem.get(k); return (r && (r.d || r.u)) || '';
+        }
+        async function ltGrab(url) {
+            const k = fhNorm(url); let d = '', u = '';
+            try {
+                const g = await fhGrab({ url: url }); if (g.limited) { fhPause(3 * 36e5); return ''; }
+                if (g.img) {
+                    u = g.img; const w = fhWorker(), grab = async x => { try { const r = await fhFetch(x, 15000); if (!r.ok) return null; const b = await r.blob(); return (/^image\//.test(b.type) && b.size > 300) ? b : null; } catch (e) { return null; } };
+                    let blob = w ? await grab(w + (w.includes('?') ? '&' : '?') + 'img=' + encodeURIComponent(g.img) + '&ref=' + encodeURIComponent(url)) : null;
+                    if (!blob) blob = await grab('https://images.weserv.nl/?url=' + encodeURIComponent(g.img) + '&w=120&h=80&fit=cover&output=jpg&q=70');
+                    if (blob) { try { d = await fhResize(blob, 120); } catch (e) {} }
+                }
+            } catch (e) {}
+            _ltMem.set(k, { d: d, u: d ? '' : u, t: Date.now() }); ltIdb('put', k, _ltMem.get(k)); return d || u; // no copy possible: use the picture's own address, like the Hub does
+        }
+        function ltRun() {
+            const max = fhWorker() ? 3 : 1;
+            while (_ltActive < max && _ltQ.length) {
+                if (Date.now() < fhPausedUntil() && !fhWorker()) { _ltQ.splice(0).forEach(q => q[1]('')); return; }
+                const q = _ltQ.shift(); _ltActive++;
+                ltGrab(q[0]).then(q[1], () => q[1]('')).finally(() => { _ltActive--; setTimeout(ltRun, fhWorker() ? 150 : 1200); });
+            }
+        }
+        function ltPaint(th, src) { th.classList.remove('load'); if (!src) return; const im = new Image(); im.referrerPolicy = 'no-referrer'; im.onload = () => { th.style.backgroundImage = 'url("' + src.replace(/"/g, '%22') + '")'; th.classList.add('has'); }; im.src = src; }
+        async function ltAttach(th, url) {
+            const src = await ltFind(url); if (src) return ltPaint(th, src);
+            const r = _ltMem.get(fhNorm(url)); if (r && r.t && Date.now() - r.t < FH_RETRY_MS) return;             // tried lately and found nothing
+            if (fhAutoOn() || fhWorker()) { th.classList.add('load'); _ltQ.push([url, d => ltPaint(th, d)]); ltRun(); }
+        }
+        function ltClearFails() { _ltMem.clear(); if (!_fhDB) return; try { _fhDB.transaction('lt', 'readwrite').objectStore('lt').openCursor().onsuccess = e => { const c = e.target.result; if (c) { if (!c.value.d && !c.value.u) c.delete(); c.continue(); } }; } catch (e) {} }
 
         // ===== INDUSTRY TYPE (parent card with member models, stored by id) =====
         let currentItemType = 'normal', currentMemberIds = [];
